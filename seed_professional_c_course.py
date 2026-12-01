@@ -49,7 +49,7 @@ html_content = """
     </div>
     <div class="flex items-center gap-3 self-end md:self-auto">
       <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold border border-green-200">₹8000/- + GST</span>
-      <a href="/courses/c_professional_book_index/" target="_blank" class="px-4 py-2 bg-brand-navy text-white text-xs font-bold rounded-lg hover:bg-opacity-90 transition-all flex items-center gap-1.5 shadow">
+      <a href="/courses/professional-c-in-embedded-systems/book/" target="_blank" class="px-4 py-2 bg-brand-navy text-white text-xs font-bold rounded-lg hover:bg-opacity-90 transition-all flex items-center gap-1.5 shadow">
         <i class="fas fa-book-open text-brand-coral"></i> Read Handbook
       </a>
     </div>
@@ -83,27 +83,27 @@ html_content = """
             Covers computer architecture fundamentals, the 4-stage GCC/Clang compilation pipeline (preprocessing, parsing, code generation, assembler, linker), ELF executable structures, IEEE-754 floating point representation, integer promotions, bitwise masks, modular software design, and table-driven Finite State Machines (FSM).
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod01-intro-to-c.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod01-intro-to-c.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 1: Intro to C & Software Dev</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod02-compilation-and-build-process.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod02-compilation-and-build-process.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 2: Compilation & Build Process</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod03-data-types-and-variables.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod03-data-types-and-variables.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 3: C Data Types & Variables</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod04-operators-and-expressions.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod04-operators-and-expressions.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 4: Operators & Expressions</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod05-control-flow.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod05-control-flow.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 5: Control Flow & State Machines</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod06-functions-and-modularity.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod06-functions-and-modularity.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 6: Functions & Modular Design</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
@@ -128,23 +128,23 @@ html_content = """
             Deep dive into pointer arithmetic, multi-level indirection, function pointers, event callbacks, dispatch tables, memory layout of structures, CPU alignment rules, bitfields, union punning, custom slab allocators, and deterministic ring buffers without dynamic heap fragmentation.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod07-pointers-and-memory-fundamentals.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod07-pointers-and-memory-fundamentals.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 7: Pointers & Memory Architecture</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod08-pointer-arithmetic-and-arrays.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod08-pointer-arithmetic-and-arrays.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 8: Pointer Arithmetic & Arrays</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod09-function-pointers-and-callbacks.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod09-function-pointers-and-callbacks.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 9: Function Pointers & Callbacks</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod10-structures-unions-and-bitfields.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod10-structures-unions-and-bitfields.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 10: Structures, Alignment & Bitfields</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod11-dynamic-memory-and-custom-allocators.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod11-dynamic-memory-and-custom-allocators.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 11: Dynamic Memory & Allocators</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">65m &rarr;</span>
             </a>
@@ -169,23 +169,23 @@ html_content = """
             Advanced C language mechanics including X-Macros, token pasting, const/volatile/restrict semantics, ARM/x86 inline assembly constraints, GNU C attributes (__attribute__((packed, section, constructor))), compiler optimization pipelines, vectorization, and Link-Time Optimization (LTO).
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod12-preprocessor-metaprogramming.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod12-preprocessor-metaprogramming.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 12: Preprocessor Metaprogramming & X-Macros</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod13-type-qualifiers-and-storage.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod13-type-qualifiers-and-storage.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 13: Type Qualifiers & Storage Classes</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod14-inline-assembly-and-hardware.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod14-inline-assembly-and-hardware.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 14: Inline Assembly & Hardware Control</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod15-gnu-c-extensions-and-attributes.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod15-gnu-c-extensions-and-attributes.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 15: GNU C Extensions & Attributes</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod16-compiler-optimizations-and-lto.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod16-compiler-optimizations-and-lto.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 16: Compiler Optimizations & LTO</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
@@ -210,23 +210,23 @@ html_content = """
             Professional engineering toolchains including GNU Make, modern CMake, command-line GDB debugging, crash dump post-mortem forensics, Valgrind memory leak checks, AddressSanitizer (ASan), UndefinedBehaviorSanitizer (UBSan), static analysis (Cppcheck, Clang-Tidy), and Linux perf profiling.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod17-build-systems-make-and-cmake.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod17-build-systems-make-and-cmake.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 17: Build Systems (Make & CMake)</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod18-gdb-debugging-and-core-dumps.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod18-gdb-debugging-and-core-dumps.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 18: GDB Debugging & Core Dumps</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">65m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod19-valgrind-and-sanitizers.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod19-valgrind-and-sanitizers.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 19: Valgrind & Sanitizers (ASan/UBSan)</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod20-static-analysis-tools.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod20-static-analysis-tools.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 20: Static Analysis (Cppcheck & Clang-Tidy)</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod21-linux-profiling-and-perf.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod21-linux-profiling-and-perf.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 21: Linux Profiling & perf</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
@@ -251,19 +251,19 @@ html_content = """
             Industrial automated test-driven development: unit testing with Unity, mock frameworks (CMock), mocking hardware peripheral registers, line/branch coverage reporting with gcov & lcov, and automated CI/CD pipelines for firmware and C projects.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod22-unit-testing-unity-cmock.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod22-unit-testing-unity-cmock.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 22: Unit Testing with Unity & CMock</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod23-mocking-hardware-and-hal.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod23-mocking-hardware-and-hal.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 23: Mocking Hardware & HAL</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod24-code-coverage-gcov-lcov.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod24-code-coverage-gcov-lcov.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 24: Code Coverage (gcov & lcov)</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod25-cicd-for-embedded-c.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod25-cicd-for-embedded-c.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 25: CI/CD Pipelines for Embedded C</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
@@ -288,31 +288,31 @@ html_content = """
             Linux POSIX systems engineering: file descriptors, atomic I/O, scalable event loops using non-blocking epoll, process lifecycle (fork/exec/waitpid), POSIX IPC (pipes, shared memory, semaphores), multithreaded concurrency (pthreads, mutexes, condvars), real-time signals, and BSD network socket programming.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod26-file-descriptors-and-posix-io.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod26-file-descriptors-and-posix-io.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 26: File Descriptors & POSIX I/O</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod27-scalable-io-multiplexing-epoll.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod27-scalable-io-multiplexing-epoll.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 27: Scalable I/O Multiplexing (epoll)</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod28-process-lifecycle-and-ipc.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod28-process-lifecycle-and-ipc.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 28: Process Lifecycle & IPC</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod29-posix-threads-and-concurrency.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod29-posix-threads-and-concurrency.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 29: POSIX Threads & Concurrency</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod30-thread-synchronization-and-locks.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod30-thread-synchronization-and-locks.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 30: Thread Synchronization & Locks</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod31-posix-signals-and-timers.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod31-posix-signals-and-timers.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 31: POSIX Signals & Timers</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod32-network-sockets-programming.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod32-network-sockets-programming.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 32: Network Sockets Programming</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
@@ -337,23 +337,23 @@ html_content = """
             Bare-metal silicon programming on ARM Cortex-M: memory-mapped I/O (MMIO), custom GNU linker scripts (.ld), memory maps, vector table relocation, C runtime reset startup sequence, Nested Vectored Interrupt Controller (NVIC), safe ISR design, and FreeRTOS preemptive kernel scheduling.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod33-hardware-interfacing-and-mmio.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod33-hardware-interfacing-and-mmio.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 33: Hardware Interfacing & MMIO</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod34-linker-scripts-and-memory-maps.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod34-linker-scripts-and-memory-maps.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 34: Linker Scripts & Memory Maps</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod35-startup-code-and-reset-sequence.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod35-startup-code-and-reset-sequence.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 35: Startup Code & Reset Sequence</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod36-interrupts-nvic-and-concurrency.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod36-interrupts-nvic-and-concurrency.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 36: Interrupts, NVIC & Concurrency</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">65m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod37-rtos-fundamentals-and-freertos.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod37-rtos-fundamentals-and-freertos.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 37: RTOS Fundamentals & FreeRTOS</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
@@ -378,11 +378,11 @@ html_content = """
             Safety-critical and defense-in-depth coding standards: MISRA C:2012 compliance matrix, SEI CERT C secure guidelines, eliminating undefined behavior (UB), preventing buffer overflows, integer wrap handling, reentrancy validation, and static verification enforcement.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod38-misra-c-compliance.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod38-misra-c-compliance.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 38: MISRA C:2012 Compliance</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod39-cert-c-and-defensive-coding.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod39-cert-c-and-defensive-coding.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 39: CERT C & Defensive Coding</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
@@ -407,15 +407,15 @@ html_content = """
             Enterprise software design for systems: clean layered Hardware Abstraction Layers (HAL), object-oriented design in pure C (polymorphic virtual tables, encapsulation), and decoupled zero-copy publish-subscribe event runtimes.
           </p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <a href="/courses/c_professional_book_index/chapters/mod40-layered-hal-and-driver-design.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod40-layered-hal-and-driver-design.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 40: Layered HAL & Device Driver Design</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod41-oop-patterns-and-interfaces.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod41-oop-patterns-and-interfaces.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 41: OOP Patterns & Interfaces in C</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/mod42-publish-subscribe-event-runtimes.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/mod42-publish-subscribe-event-runtimes.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
               <span>Mod 42: Event-Driven & Pub/Sub Runtimes</span>
               <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
             </a>
@@ -440,7 +440,7 @@ html_content = """
             Consolidate your knowledge by architecting and delivering 8 industrial-grade engineering projects with full build scripts, defensive validations, and test suites:
           </p>
           <div class="grid sm:grid-cols-2 gap-3">
-            <a href="/courses/c_professional_book_index/chapters/capstone01-bare-metal-bootloader.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone01-bare-metal-bootloader.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 01</span>
                 <span class="text-[10px] text-gray-400 font-mono">90 min</span>
@@ -448,7 +448,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Bare-Metal Bootloader</h5>
               <p class="text-xs text-gray-500 mt-1">CRC32 verification, vector remap, Flash programming engine.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone02-memory-pool-allocator.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone02-memory-pool-allocator.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 02</span>
                 <span class="text-[10px] text-gray-400 font-mono">90 min</span>
@@ -456,7 +456,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Deterministic Memory Pool Allocator</h5>
               <p class="text-xs text-gray-500 mt-1">O(1) allocation/free, canary guards, zero-fragmentation blocks.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone03-dma-serial-engine.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone03-dma-serial-engine.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 03</span>
                 <span class="text-[10px] text-gray-400 font-mono">90 min</span>
@@ -464,7 +464,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">DMA Serial Protocol Engine</h5>
               <p class="text-xs text-gray-500 mt-1">Zero-copy circular ring buffer with idle line frame detection.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone04-preemptive-rtos-kernel.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone04-preemptive-rtos-kernel.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 04</span>
                 <span class="text-[10px] text-gray-400 font-mono">120 min</span>
@@ -472,7 +472,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Preemptive RTOS Kernel</h5>
               <p class="text-xs text-gray-500 mt-1">PendSV context switcher, TCB scheduler, priority ready queues.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone05-embedded-cli-shell.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone05-embedded-cli-shell.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 05</span>
                 <span class="text-[10px] text-gray-400 font-mono">80 min</span>
@@ -480,7 +480,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Embedded CLI Shell with Tab Completion</h5>
               <p class="text-xs text-gray-500 mt-1">VT100 ANSI sequences, command table dispatch, history buffer.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone06-misra-sensor-fusion.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone06-misra-sensor-fusion.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 06</span>
                 <span class="text-[10px] text-gray-400 font-mono">90 min</span>
@@ -488,7 +488,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">MISRA-Compliant Sensor Fusion Pipeline</h5>
               <p class="text-xs text-gray-500 mt-1">ISO 26262 coding standard, fixed-point filters, fault fallback.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone07-crash-dump-analyzer.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone07-crash-dump-analyzer.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 07</span>
                 <span class="text-[10px] text-gray-400 font-mono">90 min</span>
@@ -496,7 +496,7 @@ html_content = """
               <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Crash Dump Diagnostic Engine</h5>
               <p class="text-xs text-gray-500 mt-1">HardFault unwinding, register snapshot decoder, stack backtrace.</p>
             </a>
-            <a href="/courses/c_professional_book_index/chapters/capstone08-posix-epoll-daemon.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+            <a href="/courses/professional-c-in-embedded-systems/book/chapters/capstone08-posix-epoll-daemon.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-bold text-brand-coral">Capstone 08</span>
                 <span class="text-[10px] text-gray-400 font-mono">100 min</span>
