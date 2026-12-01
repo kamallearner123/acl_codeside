@@ -11,101 +11,503 @@ from courses.models import Course
 
 html_content = """
 <div class="space-y-8">
-  <div class="bg-brand-navy text-white p-6 rounded-xl shadow-lg border-l-4 border-brand-coral">
-    <h3 class="text-xl font-bold mb-3 flex items-center">
-      <i class="fas fa-microchip mr-2 text-brand-coral"></i> Professional C in Embedded Systems: Architecture, Firmware & Real-Time Engineering
-    </h3>
-    <ul class="space-y-2 text-gray-200 text-sm md:text-base">
-      <li><i class="fas fa-check-circle text-brand-coral mr-2"></i><strong>Comprehensive Curriculum</strong>: 10 structured parts, 42 in-depth modules, and 8 hands-on capstone engineering projects.</li>
-      <li><i class="fas fa-check-circle text-brand-coral mr-2"></i><strong>Dual Target Architectures</strong>: Linux POSIX systems (x86_64) + Bare-Metal & RTOS on ARM Cortex-M microcontrollers.</li>
-      <li><i class="fas fa-check-circle text-brand-coral mr-2"></i><strong>Modern Industry Standards</strong>: C11 / C17 / C23 standards, MISRA C:2012 compliance, and CERT C secure coding rules.</li>
-      <li><i class="fas fa-check-circle text-brand-coral mr-2"></i><strong>Low-Level Mastery</strong>: Linker scripts, ELF binary analysis, memory alignment, hardware register manipulation, cache coherence, and MMU/MPU setup.</li>
-      <li><i class="fas fa-check-circle text-brand-coral mr-2"></i><strong>Professional Toolchain</strong>: GCC, Clang, Make/CMake, GDB, Valgrind, AddressSanitizer, perf, logic analyzers, and OpenOCD.</li>
-      <li><i class="fas fa-check-circle text-brand-coral mr-2"></i><strong>Digital Reference Handbook</strong>: Direct access to comprehensive interactive chapters, reference architectures, and downloadable code templates.</li>
-    </ul>
+  <!-- Hero Feature Overview -->
+  <div class="bg-brand-navy text-white p-6 md:p-8 rounded-2xl shadow-xl border-l-4 border-brand-coral relative overflow-hidden">
+    <div class="relative z-10">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-coral text-white">Production Standard</span>
+        <span class="text-xs text-gray-300 font-mono">C11 / C17 / C23 • MISRA C:2012 • CERT C</span>
+      </div>
+      <h3 class="text-2xl font-black mb-3 text-white">
+        Professional C in Embedded Systems: Architecture, Firmware & Real-Time Engineering
+      </h3>
+      <p class="text-gray-300 text-sm md:text-base leading-relaxed mb-6 max-w-3xl">
+        Develop professional C engineers capable of designing, implementing, debugging, testing, optimizing, and maintaining reliable firmware and systems software across Linux POSIX environments and bare-metal ARM Cortex-M microcontrollers.
+      </p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs md:text-sm text-gray-200">
+        <div class="flex items-center gap-2"><i class="fas fa-check-circle text-brand-coral"></i> <span><strong>10 Structured Parts</strong> (P1 to P10)</span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-check-circle text-brand-coral"></i> <span><strong>42 In-Depth Masterclass Modules</strong></span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-check-circle text-brand-coral"></i> <span><strong>8 Production Capstone Projects</strong></span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-check-circle text-brand-coral"></i> <span><strong>POSIX Linux + ARM Cortex-M</strong></span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-check-circle text-brand-coral"></i> <span><strong>MISRA C:2012 & CERT C Rules</strong></span></div>
+        <div class="flex items-center gap-2"><i class="fas fa-check-circle text-brand-coral"></i> <span><strong>Full Digital Reference Handbook</strong></span></div>
+      </div>
+    </div>
   </div>
 
+  <!-- Live Batch Highlight Card -->
+  <div class="bg-gradient-to-r from-brand-coral/10 via-orange-50/50 to-white p-5 rounded-2xl border border-brand-coral/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-brand-coral text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-md">
+        <i class="fas fa-calendar-star text-lg"></i>
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-coral">Upcoming Instructor-Led Batch</span>
+        <h4 class="text-base font-bold text-brand-navy">Starts 3rd Dec 2026 to 23rd Dec 2026</h4>
+        <p class="text-xs text-brand-textSecondary mt-0.5">Monday to Friday • 6:00 PM – 7:30 PM IST • Interactive Live Classes with Doubt Clearing</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 self-end md:self-auto">
+      <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold border border-green-200">₹8000/- + GST</span>
+      <a href="/courses/c_professional_book_index/" target="_blank" class="px-4 py-2 bg-brand-navy text-white text-xs font-bold rounded-lg hover:bg-opacity-90 transition-all flex items-center gap-1.5 shadow">
+        <i class="fas fa-book-open text-brand-coral"></i> Read Handbook
+      </a>
+    </div>
+  </div>
+
+  <!-- 10 Parts Curriculum Dashboard (Expandable Accordion) -->
   <div>
-    <h3 class="text-2xl font-bold text-brand-navy mb-6 border-b-2 border-brand-coral inline-block pb-2">Course Curriculum & Modules</h3>
-    
-    <div class="space-y-6">
-      <div class="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <span class="bg-brand-coral text-white text-xs px-2.5 py-1 rounded-md font-mono mr-2">Part 1</span>
-          C Programming Foundations & Build Pipeline (Mod 1–6)
-        </h4>
-        <p class="text-brand-textSecondary text-sm mb-3">
-          Deep dive into the compilation pipeline (preprocessing, parsing, code generation, assembly, linking). Memory layout of C programs (.text, .rodata, .data, .bss, stack, heap), standard data types, integer promotions, bitwise operators, modular multi-file architecture, and state machine design.
-        </p>
-        <div class="text-xs text-gray-500 font-mono">Topics: mod01 Intro to C • mod02 Build Process & Linkers • mod03 Types & IEEE-754 • mod04 Operators • mod05 Control Flow & FSM • mod06 Modular Design</div>
-      </div>
+    <div class="flex items-center justify-between mb-6 pb-2 border-b-2 border-brand-coral">
+      <h3 class="text-2xl font-bold text-brand-navy flex items-center gap-2">
+        <i class="fas fa-layer-group text-brand-coral"></i> Course Dashboard & Curriculum
+      </h3>
+      <span class="text-xs font-mono text-gray-500 font-semibold">10 Parts • 42 Modules • 8 Capstones</span>
+    </div>
 
-      <div class="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <span class="bg-brand-navy text-white text-xs px-2.5 py-1 rounded-md font-mono mr-2">Part 2</span>
-          Memory Management & Data Structures in Systems (Mod 7–11)
-        </h4>
-        <p class="text-brand-textSecondary text-sm mb-3">
-          Pointer arithmetic, multi-level pointers, function pointers, callbacks, structure padding/alignment, bitfields, union memory punning, dynamic memory allocators (malloc/free internals), ring buffers, intrusive linked lists, and memory pool allocators for deterministic embedded runtimes.
-        </p>
-      </div>
+    <div class="space-y-4">
+      
+      <!-- P1 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md" open>
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P1</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">C Programming Foundations</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 01–06 • Execution models, compilation pipeline, data types, operators & state machines</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Covers computer architecture fundamentals, the 4-stage GCC/Clang compilation pipeline (preprocessing, parsing, code generation, assembler, linker), ELF executable structures, IEEE-754 floating point representation, integer promotions, bitwise masks, modular software design, and table-driven Finite State Machines (FSM).
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod01-intro-to-c.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 1: Intro to C & Software Dev</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod02-compilation-and-build-process.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 2: Compilation & Build Process</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod03-data-types-and-variables.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 3: C Data Types & Variables</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod04-operators-and-expressions.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 4: Operators & Expressions</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod05-control-flow.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 5: Control Flow & State Machines</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod06-functions-and-modularity.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 6: Functions & Modular Design</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
 
-      <div class="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <span class="bg-brand-navy text-white text-xs px-2.5 py-1 rounded-md font-mono mr-2">Part 3</span>
-          Advanced C, Metaprogramming & Optimization (Mod 12–16)
-        </h4>
-        <p class="text-brand-textSecondary text-sm mb-3">
-          Advanced preprocessor macros (X-Macros, variadic macros, token pasting), const/volatile/restrict semantics, inline assembly, GNU C attributes (__attribute__((packed, aligned, section))), compiler optimization flags (-O2, -O3, -Os, LTO), and vectorization.
-        </p>
-      </div>
+      <!-- P2 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P2</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Memory & Data Structures</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 07–11 • Pointers, memory alignment, callbacks, bitfields & allocators</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Deep dive into pointer arithmetic, multi-level indirection, function pointers, event callbacks, dispatch tables, memory layout of structures, CPU alignment rules, bitfields, union punning, custom slab allocators, and deterministic ring buffers without dynamic heap fragmentation.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod07-pointers-and-memory-fundamentals.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 7: Pointers & Memory Architecture</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod08-pointer-arithmetic-and-arrays.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 8: Pointer Arithmetic & Arrays</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod09-function-pointers-and-callbacks.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 9: Function Pointers & Callbacks</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod10-structures-unions-and-bitfields.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 10: Structures, Alignment & Bitfields</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod11-dynamic-memory-and-custom-allocators.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 11: Dynamic Memory & Allocators</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">65m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
 
-      <div class="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <span class="bg-brand-navy text-white text-xs px-2.5 py-1 rounded-md font-mono mr-2">Part 4</span>
-          Linux Engineering Tools, GDB & Performance Profiling (Mod 17–21)
-        </h4>
-        <p class="text-brand-textSecondary text-sm mb-3">
-          Mastery of Makefile and CMake build systems, command-line debugging with GDB (breakpoints, watchpoints, stack frame inspection, core dump analysis), memory leak diagnostics via Valgrind and AddressSanitizer (ASan/UBSan), static analysis with Cppcheck and Clang-Tidy, and Linux perf profiling.
-        </p>
-      </div>
+      <!-- P3 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P3</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Advanced C Programming</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 12–16 • Preprocessor metaprogramming, qualifiers, inline assembly & compiler LTO</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Advanced C language mechanics including X-Macros, token pasting, const/volatile/restrict semantics, ARM/x86 inline assembly constraints, GNU C attributes (__attribute__((packed, section, constructor))), compiler optimization pipelines, vectorization, and Link-Time Optimization (LTO).
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod12-preprocessor-metaprogramming.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 12: Preprocessor Metaprogramming & X-Macros</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod13-type-qualifiers-and-storage.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 13: Type Qualifiers & Storage Classes</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod14-inline-assembly-and-hardware.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 14: Inline Assembly & Hardware Control</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod15-gnu-c-extensions-and-attributes.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 15: GNU C Extensions & Attributes</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod16-compiler-optimizations-and-lto.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 16: Compiler Optimizations & LTO</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
 
-      <div class="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <span class="bg-brand-navy text-white text-xs px-2.5 py-1 rounded-md font-mono mr-2">Part 5</span>
-          Embedded C, Hardware Interfacing & Firmware Architecture (Mod 33–37)
-        </h4>
-        <p class="text-brand-textSecondary text-sm mb-3">
-          Memory-mapped I/O (MMIO), register-level programming without vendor HALs, custom linker scripts (.ld) and startup files, interrupt service routine (ISR) design, atomic operations, DMA zero-copy transfers, communication protocols (UART, SPI, I2C, CAN), and FreeRTOS task scheduling.
-        </p>
-      </div>
+      <!-- P4 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P4</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Linux & Engineering Tools</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 17–21 • Make, CMake, GDB core dumps, Valgrind, ASan & Linux perf</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Professional engineering toolchains including GNU Make, modern CMake, command-line GDB debugging, crash dump post-mortem forensics, Valgrind memory leak checks, AddressSanitizer (ASan), UndefinedBehaviorSanitizer (UBSan), static analysis (Cppcheck, Clang-Tidy), and Linux perf profiling.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod17-build-systems-make-and-cmake.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 17: Build Systems (Make & CMake)</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod18-gdb-debugging-and-core-dumps.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 18: GDB Debugging & Core Dumps</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">65m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod19-valgrind-and-sanitizers.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 19: Valgrind & Sanitizers (ASan/UBSan)</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod20-static-analysis-tools.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 20: Static Analysis (Cppcheck & Clang-Tidy)</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod21-linux-profiling-and-perf.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 21: Linux Profiling & perf</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
 
-      <div class="p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <span class="bg-brand-navy text-white text-xs px-2.5 py-1 rounded-md font-mono mr-2">Part 6</span>
-          Safety-Critical Standards & Secure C (Mod 38–42)
-        </h4>
-        <p class="text-brand-textSecondary text-sm mb-3">
-          MISRA C:2012 guidelines, SEI CERT C coding standards, buffer overflow prevention, integer wrap handling, defensive error propagation, watchdog timer integration, and hardware fault exception handlers (HardFault, BusFault, MemManage).
-        </p>
-      </div>
+      <!-- P5 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P5</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Testing & QA Engineering</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 22–25 • Unity, CMock, hardware HAL simulation, gcov/lcov & CI/CD</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Industrial automated test-driven development: unit testing with Unity, mock frameworks (CMock), mocking hardware peripheral registers, line/branch coverage reporting with gcov & lcov, and automated CI/CD pipelines for firmware and C projects.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod22-unit-testing-unity-cmock.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 22: Unit Testing with Unity & CMock</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod23-mocking-hardware-and-hal.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 23: Mocking Hardware & HAL</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod24-code-coverage-gcov-lcov.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 24: Code Coverage (gcov & lcov)</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">45m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod25-cicd-for-embedded-c.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 25: CI/CD Pipelines for Embedded C</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
 
-      <div class="p-5 bg-blue-50/80 rounded-xl border border-blue-200">
-        <h4 class="text-lg font-bold text-brand-navy mb-2 flex items-center">
-          <i class="fas fa-project-diagram mr-2 text-brand-coral"></i>
-          Industry Capstone Engineering Projects (1–8)
-        </h4>
-        <ul class="grid md:grid-cols-2 gap-2 text-sm text-gray-700">
-          <li><strong>Project 1:</strong> Custom Bare-Metal Bootloader with CRC32 Verification</li>
-          <li><strong>Project 2:</strong> Deterministic Fixed-Size Block Memory Allocator</li>
-          <li><strong>Project 3:</strong> High-Throughput DMA-Driven Serial Protocol Engine</li>
-          <li><strong>Project 4:</strong> Priority-Based Preemptive Cooperative Kernel</li>
-          <li><strong>Project 5:</strong> Command Line Shell (CLI) with Tab Completion for RTOS</li>
-          <li><strong>Project 6:</strong> MISRA-Compliant Sensor Fusion Pipeline (I2C/SPI)</li>
-          <li><strong>Project 7:</strong> Fault Logger & Post-Mortem Crash Dump Analyzer</li>
-          <li><strong>Project 8:</strong> POSIX Non-Blocking Network Daemon (epoll/sockets)</li>
-        </ul>
-      </div>
+      <!-- P6 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P6</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Linux System Programming</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 26–32 • POSIX I/O, epoll multiplexing, IPC, pthreads, signals & sockets</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Linux POSIX systems engineering: file descriptors, atomic I/O, scalable event loops using non-blocking epoll, process lifecycle (fork/exec/waitpid), POSIX IPC (pipes, shared memory, semaphores), multithreaded concurrency (pthreads, mutexes, condvars), real-time signals, and BSD network socket programming.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod26-file-descriptors-and-posix-io.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 26: File Descriptors & POSIX I/O</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod27-scalable-io-multiplexing-epoll.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 27: Scalable I/O Multiplexing (epoll)</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod28-process-lifecycle-and-ipc.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 28: Process Lifecycle & IPC</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod29-posix-threads-and-concurrency.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 29: POSIX Threads & Concurrency</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod30-thread-synchronization-and-locks.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 30: Thread Synchronization & Locks</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod31-posix-signals-and-timers.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 31: POSIX Signals & Timers</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod32-network-sockets-programming.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 32: Network Sockets Programming</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
+
+      <!-- P7 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P7</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Embedded C & Firmware</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 33–37 • MMIO, linker scripts, startup code, NVIC interrupts & FreeRTOS</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Bare-metal silicon programming on ARM Cortex-M: memory-mapped I/O (MMIO), custom GNU linker scripts (.ld), memory maps, vector table relocation, C runtime reset startup sequence, Nested Vectored Interrupt Controller (NVIC), safe ISR design, and FreeRTOS preemptive kernel scheduling.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod33-hardware-interfacing-and-mmio.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 33: Hardware Interfacing & MMIO</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod34-linker-scripts-and-memory-maps.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 34: Linker Scripts & Memory Maps</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod35-startup-code-and-reset-sequence.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 35: Startup Code & Reset Sequence</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">50m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod36-interrupts-nvic-and-concurrency.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 36: Interrupts, NVIC & Concurrency</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">65m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod37-rtos-fundamentals-and-freertos.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 37: RTOS Fundamentals & FreeRTOS</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
+
+      <!-- P8 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P8</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Secure C Programming</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 38–39 • MISRA C:2012 compliance, SEI CERT C & defensive software hardening</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Safety-critical and defense-in-depth coding standards: MISRA C:2012 compliance matrix, SEI CERT C secure guidelines, eliminating undefined behavior (UB), preventing buffer overflows, integer wrap handling, reentrancy validation, and static verification enforcement.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-2 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod38-misra-c-compliance.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 38: MISRA C:2012 Compliance</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod39-cert-c-and-defensive-coding.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 39: CERT C & Defensive Coding</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
+
+      <!-- P9 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md">
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-gray-50/70 hover:bg-gray-100/80 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-brand-coral text-white shadow-sm">P9</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Software Architecture</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">Modules 40–42 • Layered HAL drivers, object-oriented patterns in C & Pub/Sub event brokers</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Enterprise software design for systems: clean layered Hardware Abstraction Layers (HAL), object-oriented design in pure C (polymorphic virtual tables, encapsulation), and decoupled zero-copy publish-subscribe event runtimes.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <a href="/courses/c_professional_book_index/chapters/mod40-layered-hal-and-driver-design.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 40: Layered HAL & Device Driver Design</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">60m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod41-oop-patterns-and-interfaces.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 41: OOP Patterns & Interfaces in C</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/mod42-publish-subscribe-event-runtimes.html" target="_blank" class="p-2.5 rounded-lg border border-gray-100 bg-gray-50/50 hover:border-brand-coral/40 hover:bg-white text-xs font-medium text-brand-navy flex items-center justify-between group/link">
+              <span>Mod 42: Event-Driven & Pub/Sub Runtimes</span>
+              <span class="text-[10px] text-gray-400 group-hover/link:text-brand-coral">55m &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
+
+      <!-- P10 -->
+      <details class="group bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden transition-all duration-200 open:border-brand-coral/50 open:shadow-md" open>
+        <summary class="flex items-center justify-between p-5 cursor-pointer select-none bg-blue-50/60 hover:bg-blue-100/70 transition-colors list-none">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-bold font-mono bg-blue-600 text-white shadow-sm">P10</span>
+            <div>
+              <h4 class="text-base md:text-lg font-bold text-brand-navy leading-tight">Capstone Projects</h4>
+              <p class="text-xs text-brand-textSecondary mt-0.5">8 Production Projects • Bootloaders, memory allocators, DMA engines, RTOS & network daemons</p>
+            </div>
+          </div>
+          <span class="text-brand-coral transform group-open:rotate-180 transition-transform duration-200 text-sm font-bold ml-4">▼</span>
+        </summary>
+        <div class="p-5 border-t border-gray-100 bg-white">
+          <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+            Consolidate your knowledge by architecting and delivering 8 industrial-grade engineering projects with full build scripts, defensive validations, and test suites:
+          </p>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <a href="/courses/c_professional_book_index/chapters/capstone01-bare-metal-bootloader.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 01</span>
+                <span class="text-[10px] text-gray-400 font-mono">90 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Bare-Metal Bootloader</h5>
+              <p class="text-xs text-gray-500 mt-1">CRC32 verification, vector remap, Flash programming engine.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone02-memory-pool-allocator.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 02</span>
+                <span class="text-[10px] text-gray-400 font-mono">90 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Deterministic Memory Pool Allocator</h5>
+              <p class="text-xs text-gray-500 mt-1">O(1) allocation/free, canary guards, zero-fragmentation blocks.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone03-dma-serial-engine.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 03</span>
+                <span class="text-[10px] text-gray-400 font-mono">90 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">DMA Serial Protocol Engine</h5>
+              <p class="text-xs text-gray-500 mt-1">Zero-copy circular ring buffer with idle line frame detection.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone04-preemptive-rtos-kernel.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 04</span>
+                <span class="text-[10px] text-gray-400 font-mono">120 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Preemptive RTOS Kernel</h5>
+              <p class="text-xs text-gray-500 mt-1">PendSV context switcher, TCB scheduler, priority ready queues.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone05-embedded-cli-shell.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 05</span>
+                <span class="text-[10px] text-gray-400 font-mono">80 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Embedded CLI Shell with Tab Completion</h5>
+              <p class="text-xs text-gray-500 mt-1">VT100 ANSI sequences, command table dispatch, history buffer.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone06-misra-sensor-fusion.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 06</span>
+                <span class="text-[10px] text-gray-400 font-mono">90 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">MISRA-Compliant Sensor Fusion Pipeline</h5>
+              <p class="text-xs text-gray-500 mt-1">ISO 26262 coding standard, fixed-point filters, fault fallback.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone07-crash-dump-analyzer.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 07</span>
+                <span class="text-[10px] text-gray-400 font-mono">90 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">Crash Dump Diagnostic Engine</h5>
+              <p class="text-xs text-gray-500 mt-1">HardFault unwinding, register snapshot decoder, stack backtrace.</p>
+            </a>
+            <a href="/courses/c_professional_book_index/chapters/capstone08-posix-epoll-daemon.html" target="_blank" class="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:border-brand-coral hover:bg-white transition-all group/p">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-brand-coral">Capstone 08</span>
+                <span class="text-[10px] text-gray-400 font-mono">100 min</span>
+              </div>
+              <h5 class="text-sm font-bold text-brand-navy group-hover/p:text-brand-coral transition-colors">POSIX Non-Blocking epoll Daemon</h5>
+              <p class="text-xs text-gray-500 mt-1">Edge-triggered I/O event multiplexer, high-concurrency client broker.</p>
+            </a>
+          </div>
+        </div>
+      </details>
+
     </div>
   </div>
 </div>
@@ -123,7 +525,7 @@ course, created = Course.objects.update_or_create(
         "technologies": "C11/C17, Embedded C, ARM Cortex-M, Linux POSIX, GDB, CMake, FreeRTOS, MISRA C",
         "fee": "₹8000/- + GST",
         "timing": "Mon to Fri • 6:00 PM – 7:30 PM IST",
-        "start_date": "Starts 2nd Dec 2026 to 22nd Dec 2026 (Live Interactive Classes)",
+        "start_date": "Starts 3rd Dec 2026 to 23rd Dec 2026 (Live Interactive Classes)",
         "trainers": "Kamal Kumar Mukiri & Industry Architects",
         "recordings_info": "Full HD Session Recordings & Lifetime Access",
         "materials_info": "Digital Handbook, Linker Scripts, Drivers & Capstone Repositories",

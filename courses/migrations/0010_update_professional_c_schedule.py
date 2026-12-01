@@ -4,7 +4,7 @@ def update_professional_c_schedule(apps, schema_editor):
     Course = apps.get_model('courses', 'Course')
     Course.objects.filter(slug='professional-c-in-embedded-systems').update(
         timing="Mon to Fri • 6:00 PM – 7:30 PM IST",
-        start_date="Starts 2nd Dec 2026 to 22nd Dec 2026 (Live Interactive Classes)",
+        start_date="Starts 3rd Dec 2026 to 23rd Dec 2026 (Live Interactive Classes)",
     )
 
 def reverse_update(apps, schema_editor):
