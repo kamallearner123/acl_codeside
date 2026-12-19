@@ -471,5 +471,17 @@ class CrashCoursesTests(TestCase):
             self.assertContains(response, 'Zoom + LMS + Recordings')
             self.assertContains(response, 'Kamal Kumar Mukiri')
             self.assertNotContains(response, 'Weekly Backup Session')
+            self.assertNotContains(response, '4000/- + GST')
+
+    def test_only_crash_courses_get_1500_student_fee(self):
+        regular_course = Course.objects.create(
+            title='Agentic AI - Learn by Examples',
+            slug='agentic-ai-learn-by-examples',
+            fee='7000/- + GST',
+        )
+        response = self.client.get(reverse('courses:detail', args=[regular_course.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '4000/- + GST')
+        self.assertNotContains(response, '₹1,500/-')
 
 

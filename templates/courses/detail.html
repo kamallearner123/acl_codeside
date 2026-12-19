@@ -121,7 +121,7 @@
                 <div class="flex flex-wrap gap-2 mb-4">
                     <span
                         class="px-3 py-1 bg-white/10 rounded-full text-xs font-bold text-white uppercase tracking-wider backdrop-blur-sm">
-                        {% if crash_meta %}{{ crash_meta.badge_label }}{% elif course.duration_weeks %}{{ course.duration_weeks }} WEEKS{% elif course.duration_hours %}{{ course.duration_hours }} HOURS{% else %}DURATION TO BE ANNOUNCED{% endif %}
+                        {% if crash_meta %}{{ crash_meta.badge_label }}{% elif course.slug == 'agentic-ai-using-python-crash-course' or course.slug == 'stm32-programming-crash-course' or course.slug == 'rust-programming-crash-course' %}4 DAYS • 12 HRS{% elif course.duration_weeks %}{{ course.duration_weeks }} WEEKS{% elif course.duration_hours %}{{ course.duration_hours }} HOURS{% else %}DURATION TO BE ANNOUNCED{% endif %}
                     </span>
                     {% if course.skill_level %}
                     <span
@@ -478,7 +478,7 @@
                         <div>
                             <p class="text-xs text-brand-textSecondary uppercase font-semibold">Duration</p>
                             <p class="font-medium text-brand-navy">
-                                {% if crash_meta %}{{ crash_meta.duration_label }}{% elif course.duration_weeks %}{{ course.duration_weeks }} Weeks{% elif course.duration_hours %}{{ course.duration_hours }} Hours{% else %}To be announced{% endif %}
+                                {% if crash_meta %}{{ crash_meta.duration_label }}{% elif course.slug == 'agentic-ai-using-python-crash-course' or course.slug == 'stm32-programming-crash-course' or course.slug == 'rust-programming-crash-course' %}4 Days (12 Hours){% elif course.duration_weeks %}{{ course.duration_weeks }} Weeks{% elif course.duration_hours %}{{ course.duration_hours }} Hours{% else %}To be announced{% endif %}
                             </p>
                         </div>
                     </li>
@@ -538,7 +538,7 @@
                             <!-- Regular Fee -->
                             <div
                                 class="flex items-center justify-between bg-brand-light rounded-lg px-3 py-2 mb-2 border border-gray-200">
-                                <span class="text-sm text-brand-textSecondary font-medium">{% if crash_meta or course.slug == 'stm32-firmware-development-with-c' %}Professionals{% else %}Regular{% endif %}</span>
+                                <span class="text-sm text-brand-textSecondary font-medium">{% if crash_meta or course.slug == 'agentic-ai-using-python-crash-course' or course.slug == 'stm32-programming-crash-course' or course.slug == 'rust-programming-crash-course' or course.slug == 'stm32-firmware-development-with-c' %}Professionals{% else %}Regular{% endif %}</span>
                                 <span class="font-bold text-brand-navy text-sm">{{ course.fee }}</span>
                             </div>
                             <!-- Student Fee -->
@@ -547,9 +547,9 @@
                                 <span class="text-sm text-green-700 font-medium flex items-center gap-1">
                                     <i class="fas fa-graduation-cap text-xs"></i> Student
                                 </span>
-                                <span class="font-bold text-green-700 text-sm">{% if crash_meta %}{{ crash_meta.student_fee }}{% elif course.slug == 'stm32-firmware-development-with-c' %}3000/- + GST{% else %}4000/- + GST{% endif %}</span>
+                                <span class="font-bold text-green-700 text-sm">{% if crash_meta %}{{ crash_meta.student_fee }}{% elif course.slug == 'agentic-ai-using-python-crash-course' or course.slug == 'stm32-programming-crash-course' or course.slug == 'rust-programming-crash-course' %}₹1,500/-{% elif course.slug == 'stm32-firmware-development-with-c' %}3000/- + GST{% else %}4000/- + GST{% endif %}</span>
                             </div>
-                            {% if crash_meta %}
+                            {% if crash_meta or course.slug == 'agentic-ai-using-python-crash-course' or course.slug == 'stm32-programming-crash-course' or course.slug == 'rust-programming-crash-course' %}
                             <!-- Crash Course Live + LMS Note -->
                             <div
                                 class="bg-brand-coral/10 border border-brand-coral/30 rounded-lg px-3 py-2 flex items-start gap-2">
