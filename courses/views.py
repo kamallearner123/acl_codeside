@@ -19,7 +19,47 @@ from .models import Course, GroupFeedback
 
 logger = logging.getLogger(__name__)
 
+CRASH_COURSE_SLUGS = (
+    'agentic-ai-using-python-crash-course',
+    'stm32-programming-crash-course',
+    'rust-programming-crash-course',
+)
+
+CRASH_COURSE_META = {
+    'agentic-ai-using-python-crash-course': {
+        'duration_label': '4 Days (12 Hours)',
+        'badge_label': '4 DAYS • 12 HRS',
+        'student_fee': '₹1,500/-',
+        'countdown_target': '2026-12-28T08:00:00+05:30',
+        'countdown_label': '28–31 Dec 2026 (Mon–Thu) • 8:00 AM – 11:00 AM IST',
+        'slot_order': 1,
+    },
+    'stm32-programming-crash-course': {
+        'duration_label': '4 Days (12 Hours)',
+        'badge_label': '4 DAYS • 12 HRS',
+        'student_fee': '₹1,500/-',
+        'countdown_target': '2026-12-28T12:00:00+05:30',
+        'countdown_label': '28–31 Dec 2026 (Mon–Thu) • 12:00 PM – 3:00 PM IST',
+        'slot_order': 2,
+    },
+    'rust-programming-crash-course': {
+        'duration_label': '4 Days (12 Hours)',
+        'badge_label': '4 DAYS • 12 HRS',
+        'student_fee': '₹1,500/-',
+        'countdown_target': '2026-12-28T15:30:00+05:30',
+        'countdown_label': '28–31 Dec 2026 (Mon–Thu) • 3:30 PM – 6:30 PM IST',
+        'slot_order': 3,
+    },
+}
+
 COURSE_GROUPS = (
+    {
+        'title': 'Year-End Crash Courses (28–31 Dec 2026)',
+        'icon': 'fa-bolt',
+        'is_crash_group': True,
+        'subtitle': 'Monday–Thursday • Live Zoom Meetings • Recorded Videos • LMS Access • Trainer: Kamal Kumar Mukiri',
+        'slugs': set(CRASH_COURSE_SLUGS),
+    },
     {
         'title': 'STM32+C+Rust+Autmotive',
         'icon': 'fa-microchip',
@@ -240,6 +280,8 @@ class CourseListView(ListView):
                 'title': group['title'],
                 'icon': group['icon'],
                 'url_name': group.get('url_name'),
+                'is_crash_group': group.get('is_crash_group', False),
+                'subtitle': group.get('subtitle', ''),
                 'courses': [],
             }
             for group in COURSE_GROUPS
@@ -252,12 +294,21 @@ class CourseListView(ListView):
         other_courses = {
             'title': 'Other Courses',
             'icon': 'fa-book-open',
+            'is_crash_group': False,
+            'subtitle': '',
             'courses': [],
         }
 
         for course in context['courses']:
+            course.crash_meta = CRASH_COURSE_META.get(course.slug)
             group = groups_by_slug.get(course.slug, other_courses)
             group['courses'].append(course)
+
+        for group in grouped_courses:
+            if group['is_crash_group']:
+                group['courses'].sort(
+                    key=lambda c: (CRASH_COURSE_META.get(c.slug) or {}).get('slot_order', 99)
+                )
 
         context['course_groups'] = [
             group for group in grouped_courses if group['courses']
@@ -270,6 +321,11 @@ class CourseDetailView(DetailView):
     model = Course
     template_name = 'courses/detail.html'
     context_object_name = 'course'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['crash_meta'] = CRASH_COURSE_META.get(self.object.slug)
+        return context
 
 
 STM32_AUTOMOTIVE_COURSE_SLUGS = (

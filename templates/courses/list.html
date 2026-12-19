@@ -13,17 +13,22 @@
 
     <div class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen space-y-16">
         {% for group in course_groups %}
-        <section aria-labelledby="course-group-{{ forloop.counter }}">
-            <div class="flex items-start gap-4 mb-8">
-                <div class="w-12 h-12 shrink-0 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center">
+        <section aria-labelledby="course-group-{{ forloop.counter }}" {% if group.is_crash_group %}class="bg-gradient-to-br from-brand-navy via-[#243f66] to-[#1a2e4c] rounded-3xl p-6 sm:p-8 md:p-10 shadow-xl text-white border border-brand-navy/20"{% endif %}>
+            <div class="flex flex-wrap items-start gap-4 mb-8">
+                <div class="w-12 h-12 shrink-0 rounded-2xl {% if group.is_crash_group %}bg-brand-coral text-white shadow-lg{% else %}bg-blue-50 text-blue-700{% endif %} flex items-center justify-center">
                     <i class="fas {{ group.icon }} text-xl" aria-hidden="true"></i>
                 </div>
-                <div>
-                    <h2 id="course-group-{{ forloop.counter }}" class="text-2xl md:text-3xl font-extrabold text-brand-navy">
+                <div class="flex-1 min-w-[240px]">
+                    {% if group.is_crash_group %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-coral/20 text-brand-coral border border-brand-coral/30 mb-2">
+                        <i class="fas fa-calendar-alt" aria-hidden="true"></i> 28–31 December 2026 &middot; Monday–Thursday
+                    </span>
+                    {% endif %}
+                    <h2 id="course-group-{{ forloop.counter }}" class="text-2xl md:text-3xl font-extrabold {% if group.is_crash_group %}text-white{% else %}text-brand-navy{% endif %}">
                         {{ group.title }}
                     </h2>
-                    <p class="text-brand-textSecondary mt-1">
-                        {{ group.courses|length }} course{{ group.courses|length|pluralize }}
+                    <p class="{% if group.is_crash_group %}text-gray-300 text-sm md:text-base{% else %}text-brand-textSecondary{% endif %} mt-1">
+                        {% if group.subtitle %}{{ group.subtitle }}{% else %}{{ group.courses|length }} course{{ group.courses|length|pluralize }}{% endif %}
                     </p>
                 </div>
                 {% if group.url_name %}
@@ -33,24 +38,76 @@
                 {% endif %}
             </div>
 
+            {% if group.is_crash_group %}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/10 flex items-center gap-3">
+                    <i class="fas fa-video text-brand-coral text-lg shrink-0" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-xs font-bold text-white">Live Zoom Meetings</p>
+                        <p class="text-[11px] text-gray-300">3 hrs/day interactive</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/10 flex items-center gap-3">
+                    <i class="fas fa-film text-brand-coral text-lg shrink-0" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-xs font-bold text-white">Recorded Videos</p>
+                        <p class="text-[11px] text-gray-300">Same-day HD recordings</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/10 flex items-center gap-3">
+                    <i class="fas fa-graduation-cap text-brand-coral text-lg shrink-0" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-xs font-bold text-white">LMS Facility</p>
+                        <p class="text-[11px] text-gray-300">Slides, code &amp; quizzes</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/10 flex items-center gap-3">
+                    <i class="fas fa-chalkboard-teacher text-brand-coral text-lg shrink-0" aria-hidden="true"></i>
+                    <div>
+                        <p class="text-xs font-bold text-white">Trainer: Kamal</p>
+                        <p class="text-[11px] text-gray-300">Kamal Kumar Mukiri</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {% for course in group.courses %}
                 <a href="{% url 'courses:detail' course.slug %}" class="block group">
-                    <div class="bg-white rounded-3xl p-8 shadow-premium hover:shadow-premium-hover transition-all duration-300 transform hover:-translate-y-2 border border-gray-50 h-full flex flex-col">
+                    <div class="bg-white rounded-3xl p-8 shadow-premium hover:shadow-premium-hover transition-all duration-300 transform hover:-translate-y-2 border {% if group.is_crash_group %}border-white/20{% else %}border-gray-50{% endif %} h-full flex flex-col">
                         <div class="flex justify-between items-start mb-4">
-                            <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center group-hover:bg-brand-navy transition-colors duration-300">
-                                <i class="fas fa-book-open text-2xl text-blue-600 group-hover:text-white transition-colors duration-300" aria-hidden="true"></i>
+                            <div class="w-14 h-14 {% if group.is_crash_group %}bg-brand-coral/10{% else %}bg-blue-50{% endif %} rounded-2xl flex items-center justify-center group-hover:bg-brand-navy transition-colors duration-300">
+                                <i class="fas {% if group.is_crash_group %}fa-bolt text-brand-coral{% else %}fa-book-open text-blue-600{% endif %} text-2xl group-hover:text-white transition-colors duration-300" aria-hidden="true"></i>
                             </div>
-                            <span class="inline-block px-3 py-1 bg-gray-50 rounded-full text-xs font-bold text-brand-navy border border-gray-100">
-                                {% if course.duration_weeks %}{{ course.duration_weeks }} WEEKS{% elif course.duration_hours %}{{ course.duration_hours }} HOURS{% else %}DURATION TBA{% endif %}
+                            <span class="inline-block px-3 py-1 {% if group.is_crash_group %}bg-brand-coral/10 text-brand-coral border-brand-coral/20{% else %}bg-gray-50 text-brand-navy border-gray-100{% endif %} rounded-full text-xs font-bold border">
+                                {% if course.crash_meta %}{{ course.crash_meta.badge_label }}{% elif course.duration_weeks %}{{ course.duration_weeks }} WEEKS{% elif course.duration_hours %}{{ course.duration_hours }} HOURS{% else %}DURATION TBA{% endif %}
                             </span>
                         </div>
 
-                        <h3 class="text-xl font-bold text-brand-navy mb-3 group-hover:text-brand-coral transition-colors">{{ course.title }}</h3>
+                        <h3 class="text-xl font-bold text-brand-navy mb-2 group-hover:text-brand-coral transition-colors">{{ course.title }}</h3>
+
+                        {% if course.crash_meta %}
+                        <div class="mb-4 space-y-2">
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-navy text-white text-xs font-bold">
+                                <i class="fas fa-clock text-brand-coral" aria-hidden="true"></i>
+                                <span>{{ course.timing }}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <span class="px-2.5 py-1 rounded-lg bg-gray-100 text-brand-navy font-bold">{{ course.fee }}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-green-50 text-green-700 font-bold border border-green-200">Students: {{ course.crash_meta.student_fee }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
 
                         <p class="text-sm text-brand-textSecondary mb-6 flex-grow">
-                            {{ course.short_description|default:course.description|truncatewords:20 }}
+                            {{ course.short_description|default:course.description|truncatewords:22 }}
                         </p>
+
+                        {% if course.crash_meta and course.prerequisites %}
+                        <p class="text-xs text-gray-500 bg-gray-50 rounded-xl px-3 py-2 mb-5 border border-gray-100">
+                            <span class="font-bold text-brand-navy">Prerequisites:</span> {{ course.prerequisites|truncatewords:14 }}
+                        </p>
+                        {% endif %}
 
                         <div class="flex items-center justify-between mt-auto">
                             <div class="flex flex-wrap gap-2">
@@ -58,7 +115,8 @@
                                 <span class="text-xs text-gray-500 uppercase tracking-wider font-semibold">{{ course.skill_level }}</span>
                                 {% endif %}
                             </div>
-                            <div class="text-brand-coral opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-[-10px] group-hover:translate-x-0 duration-300">
+                            <div class="text-brand-coral {% if not group.is_crash_group %}opacity-0 group-hover:opacity-100 translate-x-[-10px] group-hover:translate-x-0{% endif %} transition-all duration-300 text-xs font-bold inline-flex items-center gap-1">
+                                {% if group.is_crash_group %}<span>4-Day Syllabus</span>{% endif %}
                                 <i class="fas fa-arrow-right" aria-hidden="true"></i>
                             </div>
                         </div>

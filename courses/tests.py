@@ -398,3 +398,78 @@ class CourseEnrollmentDPDPTests(TestCase):
         admin_email = mail.outbox[1]
         self.assertIn('DPDP Act 2023 Consent: Granted', admin_email.body)
 
+
+class CrashCoursesTests(TestCase):
+    def setUp(self):
+        self.rust_crash = Course.objects.create(
+            title='Rust Programming (Crash Course)',
+            slug='rust-programming-crash-course',
+            duration_hours=12,
+            fee='₹2,500/- (incl. GST)',
+            timing='Mon–Thu • 3:30 PM – 6:30 PM IST',
+            start_date='28–31 December 2026 (Monday–Thursday)',
+            trainers='Kamal Kumar Mukiri',
+            training_mode='Live Online via Zoom + LMS Portal',
+            recordings_info='Same-day HD Zoom session recordings hosted on LMS (3 months access).',
+            materials_info='Dedicated LMS facility with Cargo project templates.',
+            prerequisites='Familiarity with any programming language.',
+        )
+        self.ai_crash = Course.objects.create(
+            title='Agentic AI using Python (Crash Course)',
+            slug='agentic-ai-using-python-crash-course',
+            duration_hours=12,
+            fee='₹2,500/- (incl. GST)',
+            timing='Mon–Thu • 8:00 AM – 11:00 AM IST',
+            start_date='28–31 December 2026 (Monday–Thursday)',
+            trainers='Kamal Kumar Mukiri',
+            training_mode='Live Online via Zoom + LMS Portal',
+            recordings_info='Same-day HD Zoom session recordings hosted on LMS (3 months access).',
+            materials_info='Dedicated LMS facility with slides and Jupyter notebooks.',
+            prerequisites='Basic Python programming.',
+        )
+        self.stm32_crash = Course.objects.create(
+            title='STM32 Programming (Crash Course)',
+            slug='stm32-programming-crash-course',
+            duration_hours=12,
+            fee='₹2,500/- (incl. GST)',
+            timing='Mon–Thu • 12:00 PM – 3:00 PM IST',
+            start_date='28–31 December 2026 (Monday–Thursday)',
+            trainers='Kamal Kumar Mukiri',
+            training_mode='Live Online via Zoom + LMS Portal',
+            recordings_info='Same-day HD Zoom session recordings hosted on LMS (3 months access).',
+            materials_info='Dedicated LMS facility with CubeIDE starter projects.',
+            prerequisites='Basic C programming.',
+        )
+
+    def test_crash_courses_appear_first_in_slot_order_on_courses_tab(self):
+        response = self.client.get(reverse('courses:list'))
+        self.assertEqual(response.status_code, 200)
+        first_group = response.context['course_groups'][0]
+        self.assertEqual(first_group['title'], 'Year-End Crash Courses (28–31 Dec 2026)')
+        self.assertEqual(
+            [c.slug for c in first_group['courses']],
+            [
+                'agentic-ai-using-python-crash-course',
+                'stm32-programming-crash-course',
+                'rust-programming-crash-course',
+            ],
+        )
+        self.assertContains(response, 'Live Zoom Meetings')
+        self.assertContains(response, 'Recorded Videos')
+        self.assertContains(response, 'LMS Facility')
+        self.assertContains(response, 'Trainer: Kamal')
+        self.assertContains(response, '₹2,500/- (incl. GST)')
+        self.assertContains(response, '₹1,500/-')
+
+    def test_crash_course_detail_shows_crash_metadata_and_fee(self):
+        for course in (self.ai_crash, self.stm32_crash, self.rust_crash):
+            response = self.client.get(reverse('courses:detail', args=[course.slug]))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, '4 Days (12 Hours)')
+            self.assertContains(response, '₹2,500/- (incl. GST)')
+            self.assertContains(response, '₹1,500/-')
+            self.assertContains(response, 'Zoom + LMS + Recordings')
+            self.assertContains(response, 'Kamal Kumar Mukiri')
+            self.assertNotContains(response, 'Weekly Backup Session')
+
+
