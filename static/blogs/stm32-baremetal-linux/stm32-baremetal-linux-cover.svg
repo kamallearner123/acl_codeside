@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f1c30"/>
+      <stop offset="55%" stop-color="#1E3557"/>
+      <stop offset="100%" stop-color="#142642"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF5B5B"/>
+      <stop offset="100%" stop-color="#ff8566"/>
+    </linearGradient>
+    <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <!-- Soft glows -->
+  <circle cx="1060" cy="180" r="240" fill="#FF5B5B" opacity="0.10"/>
+  <circle cx="220" cy="600" r="220" fill="#38bdf8" opacity="0.08"/>
+
+  <!-- Top Brand Pill -->
+  <rect x="72" y="56" width="320" height="38" rx="19" fill="rgba(255,91,91,0.16)" stroke="#FF5B5B" stroke-width="1.5"/>
+  <circle cx="96" cy="75" r="5" fill="#FF5B5B"/>
+  <text x="114" y="81" fill="#ffffff" font-size="14" font-weight="700" letter-spacing="1.2">APT COMPUTING LABS • LINUX EMBEDDED</text>
+
+  <!-- Main Title -->
+  <text x="72" y="168" fill="#ffffff" font-size="52" font-weight="800" letter-spacing="-0.5">Bare-Metal C Programming</text>
+  <text x="72" y="232" fill="url(#coralGrad)" font-size="52" font-weight="800" letter-spacing="-0.5">STM32 on Ubuntu Linux</text>
+  <text x="72" y="280" fill="#cbd5e1" font-size="21" font-weight="400">End-to-End Firmware Flow on NUCLEO-L476RG — Zero HAL, Zero CubeIDE</text>
+
+  <!-- Toolchain Pills -->
+  <g transform="translate(72, 314)" font-family="monospace" font-size="14" font-weight="700">
+    <rect x="0" y="0" width="178" height="34" rx="8" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="89" y="22" fill="#7dd3fc" text-anchor="middle">arm-none-eabi-gcc</text>
+
+    <rect x="190" y="0" width="112" height="34" rx="8" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="246" y="22" fill="#86efac" text-anchor="middle">GNU Make</text>
+
+    <rect x="314" y="0" width="128" height="34" rx="8" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="378" y="22" fill="#fde68a" text-anchor="middle">Linker .ld</text>
+
+    <rect x="454" y="0" width="114" height="34" rx="8" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="511" y="22" fill="#fca5a5" text-anchor="middle">OpenOCD</text>
+
+    <rect x="580" y="0" width="110" height="34" rx="8" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="635" y="22" fill="#d8b4fe" text-anchor="middle">GDB + SWD</text>
+  </g>
+
+  <!-- Left Terminal Card -->
+  <g transform="translate(72, 386)">
+    <rect width="690" height="270" rx="16" fill="#0b1220" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+    <!-- Window dots -->
+    <circle cx="24" cy="22" r="6" fill="#ef4444"/>
+    <circle cx="44" cy="22" r="6" fill="#f59e0b"/>
+    <circle cx="64" cy="22" r="6" fill="#22c55e"/>
+    <text x="90" y="27" fill="#94a3b8" font-family="monospace" font-size="13">ubuntu@workstation:~/STM32_BareMetal — src/main.c</text>
+    <line x1="0" y1="42" x2="690" y2="42" stroke="rgba(148,163,184,0.18)"/>
+
+    <g font-family="monospace" font-size="14.5">
+      <text x="24" y="72" fill="#f472b6">#define</text>
+      <text x="98" y="72" fill="#e2e8f0">RCC_AHB2ENR</text>
+      <text x="218" y="72" fill="#7dd3fc">(*(volatile uint32_t *)(0x4002104CUL))</text>
+
+      <text x="24" y="98" fill="#f472b6">#define</text>
+      <text x="98" y="98" fill="#e2e8f0">GPIOA_MODER</text>
+      <text x="218" y="98" fill="#7dd3fc">(*(volatile uint32_t *)(0x48000000UL))</text>
+
+      <text x="24" y="124" fill="#f472b6">#define</text>
+      <text x="98" y="124" fill="#e2e8f0">GPIOA_BSRR</text>
+      <text x="218" y="124" fill="#7dd3fc">(*(volatile uint32_t *)(0x48000018UL))</text>
+
+      <text x="24" y="162" fill="#94a3b8">$ arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 ...</text>
+      <text x="24" y="188" fill="#86efac">$ openocd -f interface/stlink.cfg -f target/stm32l4x.cfg</text>
+      <text x="24" y="214" fill="#fde68a">(gdb) target extended-remote localhost:3333 &amp;&amp; load</text>
+      <text x="24" y="242" fill="#4ade80" font-weight="700">✓ Flashed 0x08000000 • PA5 LED Blinking on Cortex-M4</text>
+    </g>
+  </g>
+
+  <!-- Right Hardware MCU Chip Illustration -->
+  <g transform="translate(824, 150)">
+    <!-- PCB outline -->
+    <rect x="20" y="14" width="364" height="492" rx="24" fill="rgba(255,255,255,0.05)" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+    <text x="202" y="54" fill="#94a3b8" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="1.5">NUCLEO-L476RG</text>
+
+    <!-- ST-LINK Header Box -->
+    <rect x="74" y="76" width="256" height="62" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="202" y="102" fill="#7dd3fc" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle">ST-LINK/V2-1 (SWD)</text>
+    <text x="202" y="124" fill="#cbd5e1" font-family="monospace" font-size="12" text-anchor="middle">SWDIO • SWCLK • NRST • GND</text>
+
+    <!-- Arrow down -->
+    <line x1="202" y1="138" x2="202" y2="180" stroke="#FF5B5B" stroke-width="2.5" stroke-dasharray="5,4"/>
+    <polygon points="195,176 209,176 202,188" fill="#FF5B5B"/>
+
+    <!-- MCU Package -->
+    <g transform="translate(92, 194)">
+      <!-- Pins Top/Bottom -->
+      <g fill="#94a3b8">
+        <rect x="26" y="-12" width="6" height="12"/><rect x="46" y="-12" width="6" height="12"/>
+        <rect x="66" y="-12" width="6" height="12"/><rect x="86" y="-12" width="6" height="12"/>
+        <rect x="106" y="-12" width="6" height="12"/><rect x="126" y="-12" width="6" height="12"/>
+        <rect x="146" y="-12" width="6" height="12"/><rect x="166" y="-12" width="6" height="12"/>
+        <rect x="186" y="-12" width="6" height="12"/>
+        <rect x="26" y="196" width="6" height="12"/><rect x="46" y="196" width="6" height="12"/>
+        <rect x="66" y="196" width="6" height="12"/><rect x="86" y="196" width="6" height="12"/>
+        <rect x="106" y="196" width="6" height="12"/><rect x="126" y="196" width="6" height="12"/>
+        <rect x="146" y="196" width="6" height="12"/><rect x="166" y="196" width="6" height="12"/>
+        <rect x="186" y="196" width="6" height="12"/>
+        <rect x="-12" y="24" width="12" height="6"/><rect x="-12" y="44" width="12" height="6"/>
+        <rect x="-12" y="64" width="12" height="6"/><rect x="-12" y="84" width="12" height="6"/>
+        <rect x="-12" y="104" width="12" height="6"/><rect x="-12" y="124" width="12" height="6"/>
+        <rect x="-12" y="144" width="12" height="6"/><rect x="-12" y="164" width="12" height="6"/>
+        <rect x="220" y="24" width="12" height="6"/><rect x="220" y="44" width="12" height="6"/>
+        <rect x="220" y="64" width="12" height="6"/><rect x="220" y="84" width="12" height="6"/>
+        <rect x="220" y="104" width="12" height="6"/><rect x="220" y="124" width="12" height="6"/>
+        <rect x="220" y="144" width="12" height="6"/><rect x="220" y="164" width="12" height="6"/>
+      </g>
+      <rect width="220" height="196" rx="14" fill="url(#chipGrad)" stroke="#FF5B5B" stroke-width="2.5"/>
+      <circle cx="22" cy="22" r="5" fill="#475569"/>
+      <text x="110" y="72" fill="#ffffff" font-family="monospace" font-size="20" font-weight="800" text-anchor="middle">STM32L476RG</text>
+      <text x="110" y="100" fill="#FF5B5B" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle">ARM Cortex-M4 FPU</text>
+      <text x="110" y="128" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">1 MB Flash • 128 KB SRAM</text>
+      <text x="110" y="152" fill="#7dd3fc" font-family="monospace" font-size="12" text-anchor="middle">80 MHz • Bare-Metal C</text>
+    </g>
+
+    <!-- LED PA5 indicator -->
+    <g transform="translate(88, 434)">
+      <rect width="228" height="46" rx="10" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="1.5"/>
+      <circle cx="28" cy="23" r="9" fill="#22c55e"/>
+      <circle cx="28" cy="23" r="14" fill="#22c55e" opacity="0.25"/>
+      <text x="52" y="28" fill="#bbf7d0" font-family="monospace" font-size="14" font-weight="700">LD2 (PA5) — ACTIVE</text>
+    </g>
+  </g>
+</svg>

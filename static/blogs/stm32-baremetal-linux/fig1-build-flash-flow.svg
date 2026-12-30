@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF5B5B"/>
+    </marker>
+    <linearGradient id="stageNavy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3557"/>
+      <stop offset="100%" stop-color="#162844"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1120" height="340" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="560" y="38" fill="#1E3557" font-size="19" font-weight="800" text-anchor="middle">End-to-End Bare-Metal STM32 Build, Flash &amp; Execution Pipeline on Linux</text>
+
+  <!-- Row 1: 3 stages (left to right) -->
+  <!-- Stage 1 -->
+  <g transform="translate(36, 66)">
+    <rect width="310" height="96" rx="12" fill="url(#stageNavy)"/>
+    <rect x="14" y="14" width="28" height="28" rx="7" fill="#FF5B5B"/>
+    <text x="28" y="33" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">1</text>
+    <text x="54" y="33" fill="#ffffff" font-size="15" font-weight="700">C Source Code</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="monospace" font-size="12.5">src/main.c, gpio.c, uart.c</text>
+    <text x="16" y="82" fill="#7dd3fc" font-size="12">Direct register access (No HAL)</text>
+  </g>
+
+  <line x1="346" y1="114" x2="394" y2="114" stroke="#FF5B5B" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2 -->
+  <g transform="translate(405, 66)">
+    <rect width="310" height="96" rx="12" fill="url(#stageNavy)"/>
+    <rect x="14" y="14" width="28" height="28" rx="7" fill="#FF5B5B"/>
+    <text x="28" y="33" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">2</text>
+    <text x="54" y="33" fill="#ffffff" font-size="15" font-weight="700">ARM GCC Cross-Compiler</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="monospace" font-size="12.5">arm-none-eabi-gcc -mcpu=cortex-m4</text>
+    <text x="16" y="82" fill="#7dd3fc" font-size="12">Compiles C &amp; startup .s → .o files</text>
+  </g>
+
+  <line x1="715" y1="114" x2="763" y2="114" stroke="#FF5B5B" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3 -->
+  <g transform="translate(774, 66)">
+    <rect width="310" height="96" rx="12" fill="url(#stageNavy)"/>
+    <rect x="14" y="14" width="28" height="28" rx="7" fill="#FF5B5B"/>
+    <text x="28" y="33" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">3</text>
+    <text x="54" y="33" fill="#ffffff" font-size="15" font-weight="700">Assembler + Linker</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="monospace" font-size="12.5">startup_stm32l476xx.s + .ld script</text>
+    <text x="16" y="82" fill="#7dd3fc" font-size="12">Maps .text/.data/.bss &amp; vector table</text>
+  </g>
+
+  <!-- Connector down from Stage 3 to Stage 4 -->
+  <path d="M 929 162 L 929 188 L 191 188 L 191 206" fill="none" stroke="#FF5B5B" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Row 2: Stages 4, 5, 6 (left to right) -->
+  <!-- Stage 4 -->
+  <g transform="translate(36, 214)">
+    <rect width="310" height="96" rx="12" fill="#ffffff" stroke="#1E3557" stroke-width="2"/>
+    <rect x="14" y="14" width="28" height="28" rx="7" fill="#1E3557"/>
+    <text x="28" y="33" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">4</text>
+    <text x="54" y="33" fill="#1E3557" font-size="15" font-weight="700">Firmware ELF / HEX / BIN</text>
+    <text x="16" y="62" fill="#334155" font-family="monospace" font-size="12.5">firmware.elf • .hex • .bin • .map</text>
+    <text x="16" y="82" fill="#64748b" font-size="12">Generated via objcopy &amp; inspected via size</text>
+  </g>
+
+  <line x1="346" y1="262" x2="394" y2="262" stroke="#FF5B5B" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 5 -->
+  <g transform="translate(405, 214)">
+    <rect width="310" height="96" rx="12" fill="#ffffff" stroke="#1E3557" stroke-width="2"/>
+    <rect x="14" y="14" width="28" height="28" rx="7" fill="#1E3557"/>
+    <text x="28" y="33" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">5</text>
+    <text x="54" y="33" fill="#1E3557" font-size="15" font-weight="700">OpenOCD + ST-LINK + GDB</text>
+    <text x="16" y="62" fill="#334155" font-family="monospace" font-size="12.5">SWD interface • localhost:3333</text>
+    <text x="16" y="82" fill="#64748b" font-size="12">Flashes Flash memory &amp; live step-debug</text>
+  </g>
+
+  <line x1="715" y1="262" x2="763" y2="262" stroke="#FF5B5B" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 6 -->
+  <g transform="translate(774, 214)">
+    <rect width="310" height="96" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="2.5"/>
+    <rect x="14" y="14" width="28" height="28" rx="7" fill="#16a34a"/>
+    <text x="28" y="33" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">6</text>
+    <text x="54" y="33" fill="#14532d" font-size="15" font-weight="800">STM32L476RG Flash</text>
+    <text x="16" y="62" fill="#166534" font-family="monospace" font-size="12.5">0x08000000 • ARM Cortex-M4</text>
+    <text x="16" y="82" fill="#15803d" font-size="12" font-weight="600">Bare-metal firmware executes natively</text>
+  </g>
+</svg>

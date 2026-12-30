@@ -5,6 +5,7 @@ from django.views.decorators.http import require_http_methods
 import json
 from .models import CodeExecution
 from .services.rust_executor import RustExecutor
+from .services.rust_step_tracer import RustStepTracer
 from .services.miri_parser import MiriParser
 from .services.python_executor import PythonExecutor
 from .services.cpp_executor import CPPExecutor
@@ -258,10 +259,20 @@ def execute_code(request):
         if use_miri:
             # Execute with Miri for memory tracing
             result = executor.execute_with_miri(code)
-            
-            # Parse Miri output
-            parser = MiriParser()
-            memory_trace = parser.parse(result.get('miri_output', ''))
+
+            # Enrich with real Ownership + Stack/Heap memory snapshot when available
+            memory_trace = None
+            if result.get('success'):
+                try:
+                    trace_result = RustStepTracer().trace(code)
+                    if trace_result.get('success') and trace_result.get('steps'):
+                        memory_trace = RustStepTracer.get_summary_memory(trace_result['steps'])
+                except Exception:
+                    memory_trace = None
+
+            if not memory_trace:
+                parser = MiriParser()
+                memory_trace = parser.parse(result.get('miri_output', ''))
             
             # Update execution record
             execution.execution_output = result.get('stdout', '')
@@ -294,6 +305,32 @@ def execute_code(request):
                 'mode': 'normal'
             })
     
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def step_execute_code(request):
+    """Execute Rust code line-by-line and return per-step state snapshots."""
+    try:
+        data = json.loads(request.body)
+        code = data.get('code', '')
+        if not code or not code.strip():
+            return JsonResponse({'error': 'No code provided'}, status=400)
+
+        tracer = RustStepTracer()
+        result = tracer.trace(code)
+        return JsonResponse({
+            'success': result.get('success', False),
+            'steps': result.get('steps', []),
+            'total_steps': len(result.get('steps', [])),
+            'stdout': result.get('stdout', ''),
+            'stderr': result.get('stderr', ''),
+            'engine': result.get('engine', 'gdb'),
+            'truncated': result.get('truncated', False),
+            'mode': 'step',
+        })
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 

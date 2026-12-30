@@ -2,6 +2,17 @@
 
 let memoryVisualizer = null;
 
+// Line-by-line step debugger state
+const stepState = {
+    active: false,
+    steps: [],
+    currentIndex: 0,
+    engine: 'gdb',
+    stderr: '',
+    truncated: false,
+    playTimer: null,
+};
+
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize memory visualizer
     memoryVisualizer = new MemoryVisualizer('memoryViz');
@@ -16,13 +27,57 @@ function setupEventListeners() {
     // Run button
     const runBtn = document.getElementById('runBtn');
     if (runBtn) {
-        runBtn.addEventListener('click', runCode);
+        runBtn.addEventListener('click', () => {
+            exitStepMode();
+            runCode();
+        });
     }
+
+    // Step Line-by-Line button
+    const stepRunBtn = document.getElementById('stepRunBtn');
+    if (stepRunBtn) {
+        stepRunBtn.addEventListener('click', startStepExecution);
+    }
+
+    // Step toolbar buttons
+    const stepFirstBtn = document.getElementById('stepFirstBtn');
+    if (stepFirstBtn) stepFirstBtn.addEventListener('click', () => goToStep(0));
+
+    const stepPrevBtn = document.getElementById('stepPrevBtn');
+    if (stepPrevBtn) stepPrevBtn.addEventListener('click', () => goToStep(stepState.currentIndex - 1));
+
+    const stepNextBtn = document.getElementById('stepNextBtn');
+    if (stepNextBtn) stepNextBtn.addEventListener('click', () => goToStep(stepState.currentIndex + 1));
+
+    const stepLastBtn = document.getElementById('stepLastBtn');
+    if (stepLastBtn) stepLastBtn.addEventListener('click', () => goToStep(stepState.steps.length - 1));
+
+    const stepPlayBtn = document.getElementById('stepPlayBtn');
+    if (stepPlayBtn) stepPlayBtn.addEventListener('click', toggleAutoPlay);
+
+    const stepStopBtn = document.getElementById('stepStopBtn');
+    if (stepStopBtn) stepStopBtn.addEventListener('click', exitStepMode);
+
+    const stepSlider = document.getElementById('stepSlider');
+    if (stepSlider) {
+        stepSlider.addEventListener('input', (e) => {
+            stopAutoPlay();
+            goToStep(parseInt(e.target.value, 10));
+        });
+    }
+
+    // Exit step mode automatically when code changes
+    window.onEditorCodeChanged = () => {
+        if (stepState.active) {
+            exitStepMode();
+        }
+    };
     
     // Clear button
     const clearBtn = document.getElementById('clearBtn');
     if (clearBtn) {
         clearBtn.addEventListener('click', () => {
+            exitStepMode();
             clearEditor();
             clearOutput();
             memoryVisualizer.clear();
@@ -255,6 +310,259 @@ function showLoading(show, useMiri = true) {
             updateRunButtonText();
         }
     }
+
+    const stepRunBtn = document.getElementById('stepRunBtn');
+    if (stepRunBtn) {
+        stepRunBtn.disabled = show;
+    }
+}
+
+function showStepLoading(show) {
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) {
+        if (show) {
+            overlay.innerHTML = `
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Tracing Rust execution line by line...</p>
+                </div>
+            `;
+        }
+        overlay.style.display = show ? 'flex' : 'none';
+    }
+    const runBtn = document.getElementById('runBtn');
+    const stepRunBtn = document.getElementById('stepRunBtn');
+    if (runBtn) runBtn.disabled = show;
+    if (stepRunBtn) {
+        stepRunBtn.disabled = show;
+        stepRunBtn.innerHTML = show
+            ? '<i class="fas fa-spinner fa-spin"></i> Tracing...'
+            : '<i class="fas fa-step-forward"></i> Step Line-by-Line';
+    }
+}
+
+async function startStepExecution() {
+    const code = getEditorCode();
+    if (!code.trim()) {
+        showOutput('Error: No code to execute', 'error');
+        return;
+    }
+
+    stopAutoPlay();
+    showStepLoading(true);
+    clearOutput();
+    memoryVisualizer.clear();
+
+    try {
+        const response = await fetch('/coding-practices/step/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            exitStepMode();
+            let errHtml = '<div class="execution-mode-info"><span class="mode-badge mode-badge-step">Step Mode</span></div>';
+            if (result.stderr || result.error) {
+                errHtml += `<div class="output-section output-stderr">
+                    <div class="output-label">Compilation / Runtime Error:</div>
+                    <pre>${escapeHtml(result.stderr || result.error)}</pre>
+                </div>`;
+            }
+            showOutput(errHtml, 'error');
+            memoryVisualizer.showPlaceholder();
+            return;
+        }
+
+        if (!result.steps || result.steps.length === 0) {
+            exitStepMode();
+            let outHtml = '<div class="execution-mode-info"><span class="mode-badge mode-badge-step">Step Mode</span></div>';
+            if (result.stdout) {
+                outHtml += `<div class="output-section output-stdout"><div class="output-label">Standard Output:</div><pre>${escapeHtml(result.stdout)}</pre></div>`;
+            } else {
+                outHtml += '<div class="output-section"><em>No executable steps captured.</em></div>';
+            }
+            showOutput(outHtml, 'success');
+            memoryVisualizer.showPlaceholder();
+            return;
+        }
+
+        stepState.active = true;
+        stepState.steps = result.steps;
+        stepState.currentIndex = 0;
+        stepState.engine = result.engine || 'gdb';
+        stepState.stderr = result.stderr || '';
+        stepState.truncated = Boolean(result.truncated);
+
+        const stepBar = document.getElementById('stepBar');
+        if (stepBar) stepBar.classList.add('active');
+
+        const slider = document.getElementById('stepSlider');
+        if (slider) {
+            slider.min = 0;
+            slider.max = result.steps.length - 1;
+            slider.value = 0;
+        }
+
+        renderStep(0);
+    } catch (error) {
+        exitStepMode();
+        showOutput(`Network Error: ${error.message}`, 'error');
+    } finally {
+        showStepLoading(false);
+    }
+}
+
+function goToStep(index) {
+    if (!stepState.active || !stepState.steps.length) return;
+    const clamped = Math.max(0, Math.min(index, stepState.steps.length - 1));
+    stepState.currentIndex = clamped;
+    renderStep(clamped);
+}
+
+function renderStep(index) {
+    const step = stepState.steps[index];
+    if (!step) return;
+
+    const total = stepState.steps.length;
+    const isFirst = index === 0;
+    const isLast = index === total - 1;
+
+    // Update toolbar state
+    const counter = document.getElementById('stepCounter');
+    if (counter) {
+        counter.textContent = `Step ${step.step} / ${total} • Line ${step.line} (${step.function})`;
+    }
+    const slider = document.getElementById('stepSlider');
+    if (slider) slider.value = index;
+
+    const setDisabled = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = val;
+    };
+    setDisabled('stepFirstBtn', isFirst);
+    setDisabled('stepPrevBtn', isFirst);
+    setDisabled('stepNextBtn', isLast);
+    setDisabled('stepLastBtn', isLast);
+
+    if (isLast) stopAutoPlay();
+
+    // Highlight active line (red arrow), just-executed line (green arrow) & visited lines in Monaco
+    const prevLine = index > 0 ? stepState.steps[index - 1].line : null;
+    const visitedLines = stepState.steps.slice(0, index).map((s) => s.line);
+    if (typeof window.highlightExecutionLine === 'function') {
+        window.highlightExecutionLine(step.line, prevLine, visitedLines);
+    }
+
+    // Update Output panel with step info + cumulative stdout up to this line
+    let outHtml = `<div class="execution-mode-info">
+        <span class="mode-badge mode-badge-step">Step ${step.step} / ${total} (${stepState.engine === 'gdb' ? 'Live Debugger' : 'Line Trace'})</span>
+    </div>`;
+
+    outHtml += `<div class="step-code-banner">
+        <span class="step-fn">${escapeHtml(step.function)}()</span> &middot; <strong>Line ${step.line}</strong>:
+        <code>${escapeHtml(step.code || '(block boundary)')}</code>
+        ${step.finished ? ' <span class="step-changed-badge">Completed</span>' : ''}
+    </div>`;
+
+    if (step.stdout) {
+        outHtml += `<div class="output-section output-stdout">
+            <div class="output-label">Standard Output (up to Step ${step.step}):</div>
+            <pre>${escapeHtml(step.stdout)}</pre>
+        </div>`;
+    } else {
+        outHtml += `<div class="output-section">
+            <div class="output-label">Standard Output:</div>
+            <pre><em>(No output yet at Line ${step.line})</em></pre>
+        </div>`;
+    }
+
+    if (isLast && stepState.stderr) {
+        outHtml += `<div class="output-section output-stderr">
+            <div class="output-label">Compiler / Standard Error:</div>
+            <pre>${escapeHtml(stepState.stderr)}</pre>
+        </div>`;
+    }
+
+    if (stepState.truncated && isLast) {
+        outHtml += `<div class="memory-note"><i class="fas fa-info-circle"></i> Trace capped at ${total} steps to prevent long loops.</div>`;
+    }
+
+    showOutput(outHtml, 'success');
+
+    // Render live Call Stack + Local Variables for this exact step
+    renderStepVariables(step);
+}
+
+function renderStepVariables(step) {
+    if (!memoryVisualizer) return;
+
+    if (step.memory) {
+        memoryVisualizer.visualize(step.memory, {
+            line: step.line,
+            function: step.function,
+            engine: stepState.engine,
+        });
+        return;
+    }
+
+    // Fallback if step has no structured memory object
+    const stackFrames = (step.stack || [{ name: step.function, line: step.line }]).map((frame, idx, arr) => ({
+        name: frame.name || 'main',
+        line: frame.line || step.line,
+        frame_id: idx,
+        locals: idx === arr.length - 1 ? (step.locals || []) : [],
+    }));
+    memoryVisualizer.visualize(
+        { stack: stackFrames, heap: [], pointers: [], ownership: {} },
+        { line: step.line, function: step.function, engine: stepState.engine }
+    );
+}
+
+function toggleAutoPlay() {
+    if (!stepState.active) return;
+    if (stepState.playTimer) {
+        stopAutoPlay();
+        return;
+    }
+    if (stepState.currentIndex >= stepState.steps.length - 1) {
+        goToStep(0);
+    }
+    const playBtn = document.getElementById('stepPlayBtn');
+    if (playBtn) playBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+
+    stepState.playTimer = setInterval(() => {
+        if (stepState.currentIndex < stepState.steps.length - 1) {
+            goToStep(stepState.currentIndex + 1);
+        } else {
+            stopAutoPlay();
+        }
+    }, 900);
+}
+
+function stopAutoPlay() {
+    if (stepState.playTimer) {
+        clearInterval(stepState.playTimer);
+        stepState.playTimer = null;
+    }
+    const playBtn = document.getElementById('stepPlayBtn');
+    if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i> Auto';
+}
+
+function exitStepMode() {
+    stopAutoPlay();
+    stepState.active = false;
+    stepState.steps = [];
+    stepState.currentIndex = 0;
+
+    const stepBar = document.getElementById('stepBar');
+    if (stepBar) stepBar.classList.remove('active');
+
+    if (typeof window.clearExecutionHighlight === 'function') {
+        window.clearExecutionHighlight();
+    }
 }
 
 function escapeHtml(text) {
@@ -265,15 +573,37 @@ function escapeHtml(text) {
 
 // Keyboard shortcuts
 document.addEventListener('keydown', function(e) {
+    // Step mode shortcuts: F10 = Next Line, Shift+F10 = Prev Line, Esc = Exit
+    if (stepState.active) {
+        if (e.key === 'F10' && !e.shiftKey) {
+            e.preventDefault();
+            stopAutoPlay();
+            goToStep(stepState.currentIndex + 1);
+            return;
+        }
+        if (e.key === 'F10' && e.shiftKey) {
+            e.preventDefault();
+            stopAutoPlay();
+            goToStep(stepState.currentIndex - 1);
+            return;
+        }
+        if (e.key === 'Escape') {
+            exitStepMode();
+            return;
+        }
+    }
+
     // Ctrl/Cmd + Enter to run
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
+        exitStepMode();
         runCode();
     }
     
     // Ctrl/Cmd + K to clear
     if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
+        exitStepMode();
         clearEditor();
         clearOutput();
         memoryVisualizer.clear();

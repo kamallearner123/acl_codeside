@@ -5,10 +5,710 @@
 {% block extra_css %}
 <!-- Bootstrap CSS for legacy editor layout -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'debugger_css/style.css' %}">
+<link rel="stylesheet" href="{% static 'debugger_css/style.css' %}?v=4">
 <style>
-    /* Prevent tailwind preflight conflicts */
+    /* Prevent tailwind preflight conflicts & keep dark-panel output high contrast */
     .btn { @apply border-none; }
+    .panel,
+    .output-content,
+    .output-section,
+    .memory-content,
+    .toggle-label,
+    .legend {
+        color: #f1f5f9 !important;
+    }
+    .output-section pre {
+        background-color: #141820 !important;
+        color: #f8fafc !important;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .output-stdout pre {
+        color: #ecfdf5 !important;
+    }
+    .output-stderr pre {
+        color: #fecaca !important;
+    }
+    .output-content.output-error {
+        color: #fecaca !important;
+    }
+    /* Line-by-line step debugger styles (inline so they work even before collectstatic) */
+    .btn-step {
+        background-color: #d97706 !important;
+        color: #ffffff !important;
+        border: 1px solid #f59e0b !important;
+    }
+    .btn-step:hover:not(:disabled) {
+        background-color: #b45309 !important;
+        color: #ffffff !important;
+    }
+    .step-toolbar {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #1b2432;
+        border-bottom: 1px solid #f59e0b66;
+        color: #f8fafc;
+        font-size: 0.85em;
+    }
+    .step-toolbar.active {
+        display: flex;
+    }
+    .step-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .step-controls .btn {
+        padding: 4px 10px;
+        font-size: 0.82em;
+    }
+    .step-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 180px;
+        justify-content: flex-end;
+    }
+    .step-counter {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-weight: 700;
+        color: #fde68a;
+        white-space: nowrap;
+    }
+    #stepSlider {
+        accent-color: #f59e0b;
+        min-width: 100px;
+        max-width: 180px;
+        flex: 1;
+        cursor: pointer;
+    }
+    .step-line-highlight {
+        background: rgba(244, 63, 94, 0.22) !important;
+        border-left: 3px solid #f43f5e !important;
+    }
+    .step-line-glyph::before {
+        content: '➜';
+        color: #fb7185;
+        font-weight: bold;
+        font-size: 13px;
+        display: inline-block;
+        padding-left: 3px;
+    }
+    .step-prev-line-highlight {
+        background: rgba(74, 222, 128, 0.12) !important;
+        border-left: 3px solid #4ade80 !important;
+    }
+    .step-prev-line-glyph::before {
+        content: '➜';
+        color: #4ade80;
+        font-weight: bold;
+        font-size: 13px;
+        display: inline-block;
+        padding-left: 3px;
+    }
+    .step-visited-line {
+        background: rgba(56, 189, 248, 0.06) !important;
+    }
+    .step-arrow-legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.78em;
+        color: #cbd5e1;
+        width: 100%;
+        padding-top: 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .step-arrow-legend .arrow-executed { color: #4ade80; font-weight: 700; }
+    .step-arrow-legend .arrow-next { color: #fb7185; font-weight: 700; }
+    .step-code-banner {
+        background: #1b2432;
+        border: 1px solid #f59e0b66;
+        border-left: 4px solid #f59e0b;
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin-bottom: 12px;
+        color: #fef3c7;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.88em;
+    }
+    .step-code-banner .step-fn {
+        color: #38bdf8;
+        font-weight: 700;
+    }
+    .step-var-changed {
+        border-left-color: #f59e0b !important;
+        background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+    .step-changed-badge {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.7em;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: rgba(245, 158, 11, 0.25);
+        color: #fde68a;
+        border: 1px solid #f59e0b88;
+    }
+    .mode-badge-step {
+        background-color: rgba(245, 158, 11, 0.2);
+        color: #fde68a;
+        border: 1px solid #f59e0b;
+    }
+    /* Rich Ownership Categories & Stack/Heap Memory Layout */
+    .mem-section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .mem-section-header h3 {
+        margin-bottom: 0 !important;
+    }
+    .mem-line-pill {
+        font-size: 0.72em;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.2);
+        color: #fde68a;
+        border: 1px solid #f59e0b66;
+        margin-left: 6px;
+    }
+    .ownership-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .ownership-filter-btn {
+        background: #1e2530;
+        color: #cbd5e1;
+        border: 1px solid #3e4756;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.75em;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.15s;
+    }
+    .ownership-filter-btn:hover {
+        border-color: #94a3b8;
+        color: #ffffff;
+    }
+    .ownership-filter-btn .filter-count {
+        background: rgba(255, 255, 255, 0.12);
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 0.9em;
+    }
+    .ownership-filter-btn.active.filter-all { background: #334155; border-color: #94a3b8; color: #fff; }
+    .ownership-filter-btn.active.filter-owned { background: rgba(76, 175, 80, 0.28); border-color: #4caf50; color: #bbf7d0; }
+    .ownership-filter-btn.active.filter-borrowed { background: rgba(33, 150, 243, 0.28); border-color: #2196f3; color: #bae6fd; }
+    .ownership-filter-btn.active.filter-borrowed_mut { background: rgba(156, 39, 176, 0.28); border-color: #c084fc; color: #e9d5ff; }
+    .ownership-filter-btn.active.filter-moved { background: rgba(244, 67, 54, 0.28); border-color: #f44336; color: #fecaca; }
+
+    .ownership-cat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 10px;
+    }
+    .ownership-cat-card {
+        background: #1b1f27;
+        border: 1px solid #333a47;
+        border-top: 3px solid #4caf50;
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .ownership-cat-card.cat-owned { border-top-color: #4caf50; }
+    .ownership-cat-card.cat-borrowed { border-top-color: #2196f3; }
+    .ownership-cat-card.cat-borrowed_mut { border-top-color: #a855f7; }
+    .ownership-cat-card.cat-moved { border-top-color: #f44336; }
+
+    .cat-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .cat-card-title {
+        font-weight: 700;
+        font-size: 0.86em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .cat-owned .cat-card-title { color: #86efac; }
+    .cat-borrowed .cat-card-title { color: #7dd3fc; }
+    .cat-borrowed_mut .cat-card-title { color: #d8b4fe; }
+    .cat-moved .cat-card-title { color: #fca5a5; }
+    .cat-card-count {
+        font-size: 0.78em;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #f8fafc;
+    }
+    .cat-card-subtitle {
+        font-size: 0.72em;
+        color: #94a3b8;
+        margin-top: -4px;
+    }
+    .cat-var-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .cat-empty {
+        font-size: 0.78em;
+        color: #64748b;
+        font-style: italic;
+        padding: 4px 0;
+    }
+    .cat-var-item {
+        background: #252a34;
+        border-radius: 6px;
+        padding: 7px 9px;
+        border-left: 3px solid transparent;
+    }
+    .cat-var-item.is-moved {
+        opacity: 0.78;
+    }
+    .cat-var-item.is-moved .cat-var-name {
+        text-decoration: line-through;
+        color: #fca5a5;
+    }
+    .cat-var-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 2px;
+    }
+    .cat-var-name {
+        font-weight: 700;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.88em;
+        color: #f8fafc;
+    }
+    .cat-var-mid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 0.78em;
+        font-family: 'Consolas', 'Monaco', monospace;
+    }
+    .cat-var-note {
+        font-size: 0.72em;
+        color: #cbd5e1;
+        margin-top: 3px;
+    }
+    .mem-loc-badge {
+        font-size: 0.66em;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        background: #334155;
+        color: #e2e8f0;
+    }
+    .mem-loc-badge.loc-stack-heap {
+        background: rgba(14, 165, 233, 0.2);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .mem-loc-badge.loc-moved {
+        background: rgba(244, 67, 54, 0.2);
+        color: #fca5a5;
+    }
+
+    .memory-layout-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+    }
+    .stack-frame-active {
+        border-left-color: #f59e0b !important;
+    }
+    .frame-line {
+        color: #94a3b8;
+        font-weight: 400;
+        font-size: 0.88em;
+    }
+    .var-header-row,
+    .var-footer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .own-pill {
+        font-size: 0.68em;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        text-transform: uppercase;
+    }
+    .own-pill.own-owned { background: rgba(76, 175, 80, 0.22); color: #86efac; border: 1px solid #4caf5088; }
+    .own-pill.own-borrowed { background: rgba(33, 150, 243, 0.22); color: #7dd3fc; border: 1px solid #2196f388; }
+    .own-pill.own-borrowed_mut { background: rgba(156, 39, 176, 0.24); color: #d8b4fe; border: 1px solid #a855f788; }
+    .own-pill.own-moved { background: rgba(244, 67, 54, 0.22); color: #fca5a5; border: 1px solid #f4433688; }
+
+    .heap-link-pill {
+        font-size: 0.72em;
+        font-family: 'Consolas', 'Monaco', monospace;
+        color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        padding: 1px 7px;
+        border-radius: 4px;
+    }
+    .heap-blocks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .heap-block {
+        background: #181d25;
+        border: 1px solid #333c4a;
+        border-left: 4px solid #4caf50;
+        border-radius: 6px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .heap-block.ownership-borrowed { border-left-color: #2196f3; }
+    .heap-block.ownership-borrowed_mut { border-left-color: #a855f7; }
+    .heap-block.ownership-moved { border-left-color: #f44336; opacity: 0.65; }
+    .heap-owner-badge {
+        font-weight: 700;
+        font-size: 0.85em;
+        color: #f8fafc;
+        font-family: 'Consolas', 'Monaco', monospace;
+    }
+    .heap-value-box {
+        background: #11151c;
+        border: 1px dashed #334155;
+        border-radius: 4px;
+        padding: 7px 10px;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.88em;
+        color: #86efac;
+        word-break: break-word;
+    }
+    .pointer-arrow {
+        color: #94a3b8;
+    }
+    .pointer-badge-heap { color: #86efac !important; }
+    .pointer-badge-immutable { color: #7dd3fc !important; }
+    .pointer-badge-mutable { color: #d8b4fe !important; }
+    .pointer-badge-move { color: #fca5a5 !important; }
+
+    /* Python Tutor-style Visual Stack <-> Heap Box & Arrow Diagram */
+    .pt-arrow-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 0.74em;
+        color: #cbd5e1;
+    }
+    .pt-leg-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .pt-leg-line {
+        display: inline-block;
+        width: 16px;
+        height: 2px;
+        border-radius: 2px;
+    }
+    .pt-leg-line.leg-heap { background: #4ade80; }
+    .pt-leg-line.leg-imm { background: #38bdf8; }
+    .pt-leg-line.leg-mut { background: #c084fc; }
+    .pt-leg-line.leg-move { border-top: 2px dashed #f87171; background: transparent; height: 0; }
+
+    .pt-diagram-canvas {
+        position: relative;
+        overflow-x: auto;
+        padding: 4px 2px;
+    }
+    .pt-arrow-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 5;
+        overflow: visible;
+    }
+    .pt-columns {
+        display: grid;
+        grid-template-columns: minmax(250px, 1.1fr) minmax(240px, 1fr);
+        gap: 52px;
+        align-items: start;
+        position: relative;
+        z-index: 2;
+    }
+    @media (max-width: 768px) {
+        .pt-columns {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+    }
+    .pt-col-title {
+        font-size: 0.85em;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #93c5fd;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .pt-frame {
+        background: #1a2332;
+        border: 1px solid #334155;
+        border-left: 3px solid #60a5fa;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+    .pt-frame-active {
+        border-left-color: #f59e0b;
+        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .pt-frame-header {
+        background: #223047;
+        padding: 7px 11px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #334155;
+    }
+    .pt-frame-fn {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-weight: 800;
+        color: #f8fafc;
+        font-size: 0.9em;
+    }
+    .pt-frame-meta {
+        font-size: 0.74em;
+        color: #94a3b8;
+    }
+    .pt-stack-rows {
+        display: flex;
+        flex-direction: column;
+    }
+    .pt-stack-row {
+        display: grid;
+        grid-template-columns: minmax(90px, auto) 1fr;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        border-bottom: 1px solid #263244;
+    }
+    .pt-stack-row:last-child {
+        border-bottom: none;
+    }
+    .pt-stack-row.is-moved {
+        opacity: 0.72;
+    }
+    .pt-stack-row.is-moved .pt-var-name {
+        text-decoration: line-through;
+        color: #fca5a5;
+    }
+    .pt-var-label {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+    .pt-var-name {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-weight: 700;
+        color: #f8fafc;
+        font-size: 0.9em;
+    }
+    .pt-var-addr {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.68em;
+        color: #94a3b8;
+    }
+    .pt-prim-box,
+    .pt-ptr-box,
+    .pt-inline-array {
+        background: #fefce8;
+        color: #1e293b !important;
+        border: 1px solid #eab308;
+        border-radius: 5px;
+        padding: 6px 9px;
+        font-family: 'Consolas', 'Monaco', monospace;
+    }
+    .pt-prim-box .pt-box-type,
+    .pt-ptr-box .pt-box-type,
+    .pt-inline-array .pt-box-type {
+        font-size: 0.68em;
+        color: #475569;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+    .pt-prim-val {
+        font-size: 0.92em;
+        font-weight: 800;
+        color: #0f172a;
+        word-break: break-word;
+    }
+    .pt-ptr-box {
+        background: #e0f2fe;
+        border-color: #38bdf8;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .pt-ptr-box.pt-ptr-heap {
+        background: #dcfce7;
+        border-color: #4ade80;
+    }
+    .pt-ptr-box.pt-ptr-mut {
+        background: #f3e8ff;
+        border-color: #c084fc;
+    }
+    .pt-ptr-box.pt-ptr-moved {
+        background: #fee2e2;
+        border-color: #f87171;
+    }
+    .pt-box-sub {
+        font-size: 0.72em;
+        color: #334155;
+        word-break: break-all;
+    }
+    .pt-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #0284c7;
+        border: 2px solid #0f172a;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+    }
+    .pt-dot-owned { background: #16a34a; }
+    .pt-dot-borrowed, .pt-dot-imm { background: #0284c7; }
+    .pt-dot-borrowed_mut, .pt-dot-mut { background: #9333ea; }
+    .pt-dot-move { background: #dc2626; }
+
+    /* Heap cards with indexed Python Tutor-style cells */
+    .pt-heap-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .pt-heap-card {
+        background: #1b2230;
+        border: 1px solid #334155;
+        border-left: 4px solid #4ade80;
+        border-radius: 8px;
+        padding: 9px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .pt-heap-card.ownership-borrowed { border-left-color: #38bdf8; }
+    .pt-heap-card.ownership-borrowed_mut { border-left-color: #c084fc; }
+    .pt-heap-card.ownership-moved { border-left-color: #f87171; opacity: 0.65; }
+    .pt-heap-header,
+    .pt-heap-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .pt-heap-kind {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-weight: 800;
+        font-size: 0.84em;
+        color: #f8fafc;
+    }
+    .pt-heap-owner {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.78em;
+        color: #93c5fd;
+        margin-left: 4px;
+    }
+    .pt-heap-meta {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.7em;
+        color: #cbd5e1;
+    }
+    .pt-cell-strip {
+        display: flex;
+        flex-wrap: wrap;
+        border: 1px solid #ca8a04;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #fef9c3;
+    }
+    .pt-cell {
+        min-width: 40px;
+        padding: 3px 6px;
+        border-right: 1px solid #ca8a04;
+        border-bottom: 1px solid #fde047;
+        text-align: center;
+        font-family: 'Consolas', 'Monaco', monospace;
+        color: #0f172a !important;
+        background: #fef9c3;
+    }
+    .pt-cell:last-child {
+        border-right: none;
+    }
+    .pt-cell-single {
+        min-width: 80px;
+    }
+    .pt-cell-more {
+        background: #fde68a;
+    }
+    .pt-cell-idx {
+        font-size: 0.62em;
+        color: #64748b;
+        text-align: left;
+        line-height: 1;
+    }
+    .pt-cell-type {
+        font-size: 0.66em;
+        color: #475569;
+        line-height: 1.2;
+    }
+    .pt-cell-val {
+        font-size: 0.86em;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+    .pt-empty-cells {
+        font-size: 0.76em;
+        font-style: italic;
+        color: #94a3b8;
+        padding: 4px 2px;
+    }
 </style>
 {% endblock %}
 
@@ -31,12 +731,46 @@
                     <button id="runBtn" class="btn btn-primary">
                         <i class="fas fa-play"></i> Run with Miri
                     </button>
+                    <button id="stepRunBtn" class="btn btn-step" title="Trace and step through your Rust program line by line">
+                        <i class="fas fa-step-forward"></i> Step Line-by-Line
+                    </button>
                     <button id="clearBtn" class="btn btn-secondary">
                         <i class="fas fa-trash"></i> Clear
                     </button>
                     <button id="exampleBtn" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#examplesModal">
                         <i class="fas fa-file-code"></i> Load Example
                     </button>
+                </div>
+            </div>
+            <!-- Line-by-Line Step Debugger Controls -->
+            <div id="stepBar" class="step-toolbar" aria-label="Line-by-line execution controls">
+                <div class="step-controls">
+                    <button id="stepFirstBtn" class="btn btn-secondary" title="First step">
+                        <i class="fas fa-fast-backward"></i>
+                    </button>
+                    <button id="stepPrevBtn" class="btn btn-secondary" title="Previous line (Shift+F10)">
+                        <i class="fas fa-step-backward"></i> Prev
+                    </button>
+                    <button id="stepNextBtn" class="btn btn-step" title="Next line (F10)">
+                        <i class="fas fa-step-forward"></i> Next Line
+                    </button>
+                    <button id="stepPlayBtn" class="btn btn-primary" title="Auto-play line by line">
+                        <i class="fas fa-play"></i> Auto
+                    </button>
+                    <button id="stepLastBtn" class="btn btn-secondary" title="Last step">
+                        <i class="fas fa-fast-forward"></i>
+                    </button>
+                    <button id="stepStopBtn" class="btn btn-secondary" title="Exit step mode (Esc)">
+                        <i class="fas fa-times"></i> Exit
+                    </button>
+                </div>
+                <div class="step-meta">
+                    <input type="range" id="stepSlider" min="0" max="0" value="0" aria-label="Execution step scrubber">
+                    <span id="stepCounter" class="step-counter">Step 0 / 0</span>
+                </div>
+                <div class="step-arrow-legend">
+                    <span><span class="arrow-executed">➜</span> line that just executed</span>
+                    <span><span class="arrow-next">➜</span> next line to execute</span>
                 </div>
             </div>
             <div id="editor" class="monaco-editor"></div>
@@ -248,9 +982,9 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
     
     <!-- Other Scripts -->
-    <script src="{% static 'debugger_js/editor.js' %}?v=3"></script>
-    <script src="{% static 'debugger_js/memory-visualizer.js' %}"></script>
-    <script src="{% static 'debugger_js/main.js' %}"></script>
+    <script src="{% static 'debugger_js/editor.js' %}?v=5"></script>
+    <script src="{% static 'debugger_js/memory-visualizer.js' %}?v=4"></script>
+    <script src="{% static 'debugger_js/main.js' %}?v=4"></script>
 {% endblock %}
 
 {% block extra_js %}

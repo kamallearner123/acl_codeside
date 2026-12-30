@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="arrDown" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF5B5B"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="430" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="560" y="36" fill="#1E3557" font-size="19" font-weight="800" text-anchor="middle">ARM Cortex-M4 Boot Sequence &amp; STM32L476RG Memory Initialization</text>
+
+  <!-- LEFT: 6-step Boot Flow -->
+  <g transform="translate(36, 58)">
+    <text x="0" y="16" fill="#1E3557" font-size="14" font-weight="800" letter-spacing="0.5">POWER-ON / RESET SEQUENCE</text>
+
+    <!-- Step 1 -->
+    <rect x="0" y="28" width="440" height="44" rx="8" fill="#1E3557"/>
+    <text x="16" y="55" fill="#FF5B5B" font-weight="800" font-size="13">1. RESET OCCURS</text>
+    <text x="155" y="55" fill="#e2e8f0" font-size="12.5">Cortex-M4 fetches from 0x08000000</text>
+    <line x1="220" y1="72" x2="220" y2="86" stroke="#FF5B5B" stroke-width="2" marker-end="url(#arrDown)"/>
+
+    <!-- Step 2 -->
+    <rect x="0" y="90" width="440" height="44" rx="8" fill="#ffffff" stroke="#1E3557" stroke-width="1.5"/>
+    <text x="16" y="117" fill="#1E3557" font-weight="800" font-size="13">2. LOAD INITIAL MSP</text>
+    <text x="180" y="117" fill="#475569" font-size="12.5">Vector[0] → Main Stack Pointer</text>
+    <line x1="220" y1="134" x2="220" y2="148" stroke="#FF5B5B" stroke-width="2" marker-end="url(#arrDown)"/>
+
+    <!-- Step 3 -->
+    <rect x="0" y="152" width="440" height="44" rx="8" fill="#ffffff" stroke="#1E3557" stroke-width="1.5"/>
+    <text x="16" y="179" fill="#1E3557" font-weight="800" font-size="13">3. Reset_Handler</text>
+    <text x="180" y="179" fill="#475569" font-size="12.5">Vector[1] → startup_stm32l476xx.s</text>
+    <line x1="220" y1="196" x2="220" y2="210" stroke="#FF5B5B" stroke-width="2" marker-end="url(#arrDown)"/>
+
+    <!-- Step 4 -->
+    <rect x="0" y="214" width="440" height="44" rx="8" fill="#eff6ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="16" y="241" fill="#0369a1" font-weight="800" font-size="13">4. INIT MEMORY</text>
+    <text x="155" y="241" fill="#1e3a8a" font-size="12.5">Copy .data (Flash→RAM) &amp; zero .bss</text>
+    <line x1="220" y1="258" x2="220" y2="272" stroke="#FF5B5B" stroke-width="2" marker-end="url(#arrDown)"/>
+
+    <!-- Step 5 -->
+    <rect x="0" y="276" width="440" height="44" rx="8" fill="#ffffff" stroke="#1E3557" stroke-width="1.5"/>
+    <text x="16" y="303" fill="#1E3557" font-weight="800" font-size="13">5. SystemInit()</text>
+    <text x="155" y="303" fill="#475569" font-size="12.5">FPU enable &amp; clock setup (optional)</text>
+    <line x1="220" y1="320" x2="220" y2="334" stroke="#FF5B5B" stroke-width="2" marker-end="url(#arrDown)"/>
+
+    <!-- Step 6 -->
+    <rect x="0" y="338" width="440" height="44" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+    <text x="16" y="365" fill="#15803d" font-weight="800" font-size="13.5">6. CALL main()</text>
+    <text x="155" y="365" fill="#166534" font-size="12.5" font-weight="600">Your C application begins executing</text>
+  </g>
+
+  <!-- RIGHT: Flash & SRAM Layout -->
+  <g transform="translate(520, 58)">
+    <text x="0" y="16" fill="#1E3557" font-size="14" font-weight="800" letter-spacing="0.5">STM32L476RG LINKER MEMORY MAP</text>
+
+    <!-- FLASH Column -->
+    <g transform="translate(0, 28)">
+      <rect width="256" height="354" rx="12" fill="#ffffff" stroke="#1E3557" stroke-width="2"/>
+      <rect width="256" height="40" rx="10" fill="#1E3557"/>
+      <text x="128" y="25" fill="#ffffff" font-family="monospace" font-size="13.5" font-weight="700" text-anchor="middle">FLASH (1 MB) @ 0x08000000</text>
+
+      <rect x="14" y="54" width="228" height="62" rx="8" fill="#fff1f2" stroke="#FF5B5B" stroke-width="1.5"/>
+      <text x="26" y="76" fill="#9f1239" font-family="monospace" font-size="12.5" font-weight="800">.isr_vector</text>
+      <text x="26" y="96" fill="#881337" font-size="11.5">[0] Initial MSP • [1] Reset_Handler</text>
+      <text x="26" y="110" fill="#881337" font-size="11">NMI, HardFault, IRQ handlers</text>
+
+      <rect x="14" y="128" width="228" height="72" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+      <text x="26" y="152" fill="#1E3557" font-family="monospace" font-size="12.5" font-weight="800">.text</text>
+      <text x="26" y="172" fill="#475569" font-size="11.5">Compiled Thumb-2 machine code</text>
+      <text x="26" y="188" fill="#475569" font-size="11">(Reset_Handler, main, drivers)</text>
+
+      <rect x="14" y="212" width="228" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="26" y="234" fill="#1E3557" font-family="monospace" font-size="12.5" font-weight="800">.rodata</text>
+      <text x="26" y="252" fill="#475569" font-size="11.5">const lookup tables &amp; strings</text>
+
+      <rect x="14" y="276" width="228" height="62" rx="8" fill="#eff6ff" stroke="#0284c7" stroke-width="1.8"/>
+      <text x="26" y="298" fill="#0369a1" font-family="monospace" font-size="12.5" font-weight="800">.data (LMA — init values)</text>
+      <text x="26" y="318" fill="#1e3a8a" font-size="11.5">Copied into SRAM on reset</text>
+    </g>
+
+    <!-- Copy arrow Flash .data -> SRAM .data -->
+    <path d="M 244 334 C 280 334, 275 114, 304 114" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrBlue)"/>
+    <text x="278" y="220" fill="#0284c7" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 278 220)">copy .data</text>
+
+    <!-- SRAM Column -->
+    <g transform="translate(308, 28)">
+      <rect width="256" height="354" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+      <rect width="256" height="40" rx="10" fill="#15803d"/>
+      <text x="128" y="25" fill="#ffffff" font-family="monospace" font-size="13.5" font-weight="700" text-anchor="middle">SRAM1 (96 KB) @ 0x20000000</text>
+
+      <rect x="14" y="54" width="228" height="64" rx="8" fill="#eff6ff" stroke="#0284c7" stroke-width="1.8"/>
+      <text x="26" y="78" fill="#0369a1" font-family="monospace" font-size="12.5" font-weight="800">.data (VMA)</text>
+      <text x="26" y="98" fill="#1e3a8a" font-size="11.5">Initialized globals &amp; statics</text>
+
+      <rect x="14" y="130" width="228" height="64" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+      <text x="26" y="154" fill="#854d0e" font-family="monospace" font-size="12.5" font-weight="800">.bss (zero-filled)</text>
+      <text x="26" y="174" fill="#713f12" font-size="11.5">Uninitialized globals (cleared to 0)</text>
+
+      <rect x="14" y="206" width="228" height="54" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4,3"/>
+      <text x="26" y="229" fill="#475569" font-family="monospace" font-size="12.5" font-weight="700">Heap (optional ↑)</text>
+      <text x="26" y="247" fill="#64748b" font-size="11">Often avoided in bare-metal</text>
+
+      <rect x="14" y="272" width="228" height="66" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+      <text x="26" y="296" fill="#15803d" font-family="monospace" font-size="12.5" font-weight="800">Stack (grows ↓ from _estack)</text>
+      <text x="26" y="316" fill="#166534" font-size="11.5">MSP initialized to 0x20018000</text>
+    </g>
+  </g>
+</svg>

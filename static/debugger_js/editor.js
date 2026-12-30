@@ -2,6 +2,7 @@
 
 let editor = null;
 let editorReady = false;
+let stepDecorations = [];
 
 // Default Rust code example
 const defaultCode = `fn main() {
@@ -386,10 +387,20 @@ function initEditor() {
             scrollBeyondLastLine: false,
             automaticLayout: true,
             lineNumbers: 'on',
+            glyphMargin: true,
             roundedSelection: false,
             readOnly: false,
             cursorStyle: 'line',
             wordWrap: 'on',
+        });
+
+        window.editor = editor;
+
+        // Clear step highlight if the user edits code
+        editor.onDidChangeModelContent(function() {
+            if (typeof window.onEditorCodeChanged === 'function') {
+                window.onEditorCodeChanged();
+            }
         });
         
         // Add keybindings
@@ -400,6 +411,71 @@ function initEditor() {
         editorReady = true;
         console.log('✓ Monaco Editor initialized and ready');
     });
+}
+
+function highlightExecutionLine(lineNumber, prevLineNumber = null, visitedLines = []) {
+    if (!editor || typeof monaco === 'undefined' || !lineNumber) return;
+    const model = editor.getModel();
+    if (!model) return;
+    const maxLine = model.getLineCount();
+    const safeLine = Math.max(1, Math.min(lineNumber, maxLine));
+    const safePrev =
+        prevLineNumber && prevLineNumber >= 1 && prevLineNumber <= maxLine && prevLineNumber !== safeLine
+            ? prevLineNumber
+            : null;
+
+    const decorations = [];
+    const seenVisited = new Set();
+    for (const vLine of visitedLines) {
+        if (
+            vLine >= 1 &&
+            vLine <= maxLine &&
+            vLine !== safeLine &&
+            vLine !== safePrev &&
+            !seenVisited.has(vLine)
+        ) {
+            seenVisited.add(vLine);
+            decorations.push({
+                range: new monaco.Range(vLine, 1, vLine, 1),
+                options: {
+                    isWholeLine: true,
+                    className: 'step-visited-line',
+                }
+            });
+        }
+    }
+
+    // Green arrow: line that just executed (Python Tutor style)
+    if (safePrev) {
+        decorations.push({
+            range: new monaco.Range(safePrev, 1, safePrev, 1),
+            options: {
+                isWholeLine: true,
+                className: 'step-prev-line-highlight',
+                glyphMarginClassName: 'step-prev-line-glyph',
+                glyphMarginHoverMessage: { value: `Line ${safePrev} just executed` },
+            }
+        });
+    }
+
+    // Red/magenta arrow: next line to execute (Python Tutor style)
+    decorations.push({
+        range: new monaco.Range(safeLine, 1, safeLine, 1),
+        options: {
+            isWholeLine: true,
+            className: 'step-line-highlight',
+            glyphMarginClassName: 'step-line-glyph',
+            glyphMarginHoverMessage: { value: `Next line to execute (Line ${safeLine})` },
+        }
+    });
+
+    stepDecorations = editor.deltaDecorations(stepDecorations, decorations);
+    editor.revealLineInCenterIfOutsideViewport(safeLine);
+}
+
+function clearExecutionHighlight() {
+    if (!editor) return;
+    stepDecorations = editor.deltaDecorations(stepDecorations, []);
 }
 
 function getEditorCode() {
@@ -449,6 +525,8 @@ window.loadExample = loadExample;
 window.clearEditor = clearEditor;
 window.setEditorCode = setEditorCode;
 window.getEditorCode = getEditorCode;
+window.highlightExecutionLine = highlightExecutionLine;
+window.clearExecutionHighlight = clearExecutionHighlight;
 
 // Initialize editor when DOM is loaded
 if (document.readyState === 'loading') {

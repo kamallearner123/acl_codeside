@@ -19,68 +19,7 @@ from .models import Course, GroupFeedback
 
 logger = logging.getLogger(__name__)
 
-CRASH_COURSE_SLUGS = (
-    'agentic-ai-using-python-crash-course',
-    'stm32-programming-crash-course',
-    'rust-programming-crash-course',
-)
-
-CRASH_COURSE_META = {
-    'agentic-ai-using-python-crash-course': {
-        'duration_label': '4 Days (12 Hours)',
-        'badge_label': '4 DAYS • 12 HRS',
-        'student_fee': '₹1,500/-',
-        'countdown_target': '2026-12-28T08:00:00+05:30',
-        'countdown_label': '28–31 Dec 2026 (Mon–Thu) • 8:00 AM – 11:00 AM IST',
-        'slot_order': 1,
-        'slot_tag': 'MORNING TRACK',
-        'time_short': '8:00 AM – 11:00 AM IST',
-        'icon': 'fa-robot',
-        'accent_bar': 'from-indigo-500 via-purple-500 to-brand-coral',
-        'accent_bg': 'bg-indigo-50 text-indigo-600',
-        'accent_pill': 'bg-indigo-100 text-indigo-700',
-        'highlights': ('LLM APIs & Pydantic', 'ReAct Tools', 'Agentic RAG & MCP', 'Multi-Agent Capstone'),
-    },
-    'stm32-programming-crash-course': {
-        'duration_label': '4 Days (12 Hours)',
-        'badge_label': '4 DAYS • 12 HRS',
-        'student_fee': '₹1,500/-',
-        'countdown_target': '2026-12-28T12:00:00+05:30',
-        'countdown_label': '28–31 Dec 2026 (Mon–Thu) • 12:00 PM – 3:00 PM IST',
-        'slot_order': 2,
-        'slot_tag': 'AFTERNOON TRACK',
-        'time_short': '12:00 PM – 3:00 PM IST',
-        'icon': 'fa-microchip',
-        'accent_bar': 'from-sky-500 via-blue-600 to-cyan-500',
-        'accent_bg': 'bg-sky-50 text-sky-600',
-        'accent_pill': 'bg-sky-100 text-sky-700',
-        'highlights': ('CubeIDE & GPIO', 'EXTI / Timers / PWM', 'UART DMA / I²C / SPI', 'ST-LINK Debugging'),
-    },
-    'rust-programming-crash-course': {
-        'duration_label': '4 Days (12 Hours)',
-        'badge_label': '4 DAYS • 12 HRS',
-        'student_fee': '₹1,500/-',
-        'countdown_target': '2026-12-28T15:30:00+05:30',
-        'countdown_label': '28–31 Dec 2026 (Mon–Thu) • 3:30 PM – 6:30 PM IST',
-        'slot_order': 3,
-        'slot_tag': 'EVENING TRACK',
-        'time_short': '3:30 PM – 6:30 PM IST',
-        'icon': 'fa-shield-alt',
-        'accent_bar': 'from-orange-500 via-brand-coral to-rose-500',
-        'accent_bg': 'bg-orange-50 text-orange-600',
-        'accent_pill': 'bg-orange-100 text-orange-700',
-        'highlights': ('Ownership & Borrowing', 'Lifetimes & Slices', 'Enums, Traits & Result', 'Fearless Concurrency'),
-    },
-}
-
 COURSE_GROUPS = (
-    {
-        'title': 'Year-End Crash Courses (28–31 Dec 2026)',
-        'icon': 'fa-bolt',
-        'is_crash_group': True,
-        'subtitle': 'Monday–Thursday • Live Zoom Meetings • Recorded Videos • LMS Access • Trainer: Kamal Kumar Mukiri',
-        'slugs': set(CRASH_COURSE_SLUGS),
-    },
     {
         'title': 'STM32+C+Rust+Autmotive',
         'icon': 'fa-microchip',
@@ -301,8 +240,6 @@ class CourseListView(ListView):
                 'title': group['title'],
                 'icon': group['icon'],
                 'url_name': group.get('url_name'),
-                'is_crash_group': group.get('is_crash_group', False),
-                'subtitle': group.get('subtitle', ''),
                 'courses': [],
             }
             for group in COURSE_GROUPS
@@ -315,21 +252,12 @@ class CourseListView(ListView):
         other_courses = {
             'title': 'Other Courses',
             'icon': 'fa-book-open',
-            'is_crash_group': False,
-            'subtitle': '',
             'courses': [],
         }
 
         for course in context['courses']:
-            course.crash_meta = CRASH_COURSE_META.get(course.slug)
             group = groups_by_slug.get(course.slug, other_courses)
             group['courses'].append(course)
-
-        for group in grouped_courses:
-            if group['is_crash_group']:
-                group['courses'].sort(
-                    key=lambda c: (CRASH_COURSE_META.get(c.slug) or {}).get('slot_order', 99)
-                )
 
         context['course_groups'] = [
             group for group in grouped_courses if group['courses']
@@ -342,11 +270,6 @@ class CourseDetailView(DetailView):
     model = Course
     template_name = 'courses/detail.html'
     context_object_name = 'course'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['crash_meta'] = CRASH_COURSE_META.get(self.object.slug)
-        return context
 
 
 STM32_AUTOMOTIVE_COURSE_SLUGS = (
