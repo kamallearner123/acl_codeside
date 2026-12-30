@@ -15,6 +15,11 @@ class RustStepDebuggerAndMemoryTests(TestCase):
         self.assertContains(response, '#ecfdf5 !important')
         self.assertContains(response, 'ownership-cat-grid')
         self.assertContains(response, 'memory-layout-grid')
+        self.assertNotContains(response, 'Run with Miri')
+        self.assertNotContains(response, 'id="miriToggle"')
+        self.assertContains(response, 'id="verticalResizer"')
+        self.assertContains(response, 'id="horizontalResizer"')
+        self.assertContains(response, 'setupResizablePanes')
 
     def test_step_endpoint_traces_owned_borrowed_borrowed_mut_moved_stack_and_heap(self):
         code = """fn main() {

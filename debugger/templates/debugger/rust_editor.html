@@ -709,27 +709,169 @@
         color: #94a3b8;
         padding: 4px 2px;
     }
+
+    /* Resizable Split-Pane Workspace */
+    .debugger-workspace {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        max-width: 100%;
+        height: calc(100vh - 110px);
+        min-height: 580px;
+        padding: 8px 14px 12px;
+        gap: 0;
+        box-sizing: border-box;
+    }
+    .debugger-workspace .editor-panel {
+        flex: 0 0 48%;
+        min-width: 240px;
+        height: 100%;
+        grid-row: auto;
+    }
+    .debugger-workspace .right-pane {
+        flex: 1 1 52%;
+        min-width: 260px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .debugger-workspace .output-panel {
+        flex: 0 0 42%;
+        min-height: 120px;
+        grid-column: auto;
+        grid-row: auto;
+    }
+    .debugger-workspace .memory-panel {
+        flex: 1 1 58%;
+        min-height: 150px;
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    /* Draggable Splitters */
+    .resizer {
+        position: relative;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        transition: background-color 0.15s ease;
+        z-index: 10;
+        touch-action: none;
+    }
+    .resizer-v {
+        width: 10px;
+        cursor: col-resize;
+    }
+    .resizer-v::after {
+        content: '';
+        width: 3px;
+        height: 44px;
+        border-radius: 999px;
+        background: #475569;
+        transition: background-color 0.15s ease, height 0.15s ease;
+    }
+    .resizer-v:hover::after,
+    .resizer-v.dragging::after {
+        background: #FF5B5B;
+        height: 68px;
+    }
+    .resizer-h {
+        height: 10px;
+        cursor: row-resize;
+    }
+    .resizer-h::after {
+        content: '';
+        height: 3px;
+        width: 44px;
+        border-radius: 999px;
+        background: #475569;
+        transition: background-color 0.15s ease, width 0.15s ease;
+    }
+    .resizer-h:hover::after,
+    .resizer-h.dragging::after {
+        background: #FF5B5B;
+        width: 68px;
+    }
+    body.is-resizing {
+        user-select: none !important;
+    }
+    body.is-resizing-col {
+        cursor: col-resize !important;
+    }
+    body.is-resizing-row {
+        cursor: row-resize !important;
+    }
+    .panel-expand-btn {
+        padding: 4px 8px !important;
+        font-size: 0.8em !important;
+        opacity: 0.85;
+    }
+    .panel-expand-btn:hover {
+        opacity: 1;
+    }
+    .debugger-workspace .panel-hidden {
+        display: none !important;
+    }
+    .debugger-workspace .panel-maximized {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    @media (max-width: 900px) {
+        .debugger-workspace {
+            flex-direction: column;
+            height: auto;
+            min-height: 0;
+            gap: 12px;
+        }
+        .debugger-workspace .editor-panel,
+        .debugger-workspace .right-pane,
+        .debugger-workspace .output-panel,
+        .debugger-workspace .memory-panel {
+            flex: none !important;
+            width: 100% !important;
+            min-width: 0;
+        }
+        .debugger-workspace .editor-panel {
+            height: 46vh;
+            resize: vertical;
+            overflow: auto;
+        }
+        .debugger-workspace .right-pane {
+            height: auto;
+            gap: 12px;
+        }
+        .debugger-workspace .output-panel {
+            height: 30vh;
+            resize: vertical;
+            overflow: auto;
+        }
+        .debugger-workspace .memory-panel {
+            height: 42vh;
+            resize: vertical;
+            overflow: auto;
+        }
+        .resizer {
+            display: none !important;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="pt-32 pb-12">
-<div class="container">
+<div class="pt-24 pb-4">
+<div class="debugger-workspace" id="debuggerWorkspace">
         <!-- Code Editor Panel -->
-        <div class="panel editor-panel">
+        <div class="panel editor-panel" id="editorPane">
             <div class="panel-header">
                 <h2><i class="fas fa-code"></i> Code Editor</h2>
                 <div class="panel-actions">
-                    <label class="execution-mode-toggle">
-                        <input type="checkbox" id="miriToggle" checked>
-                        <span class="toggle-slider"></span>
-                        <span class="toggle-label">
-                            <span class="mode-normal">Normal</span>
-                            <span class="mode-miri">Miri</span>
-                        </span>
-                    </label>
                     <button id="runBtn" class="btn btn-primary">
-                        <i class="fas fa-play"></i> Run with Miri
+                        <i class="fas fa-play"></i> Run
                     </button>
                     <button id="stepRunBtn" class="btn btn-step" title="Trace and step through your Rust program line by line">
                         <i class="fas fa-step-forward"></i> Step Line-by-Line
@@ -739,6 +881,9 @@
                     </button>
                     <button id="exampleBtn" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#examplesModal">
                         <i class="fas fa-file-code"></i> Load Example
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm panel-expand-btn" data-expand-panel="editorPane" title="Maximize / Restore Code Editor">
+                        <i class="fas fa-expand"></i>
                     </button>
                 </div>
             </div>
@@ -776,47 +921,64 @@
             <div id="editor" class="monaco-editor"></div>
         </div>
 
-        <!-- Output Panel -->
-        <div class="panel output-panel">
-            <div class="panel-header">
-                <h2><i class="fas fa-terminal"></i> Output</h2>
-                <div class="panel-actions">
-                    <button id="clearOutputBtn" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-times"></i> Clear
-                    </button>
-                </div>
-            </div>
-            <div id="output" class="output-content">
-                <div class="output-placeholder">
-                    <i class="fas fa-info-circle"></i>
-                    <p>Output will appear here after running your code</p>
-                </div>
-            </div>
-        </div>
+        <!-- Vertical Drag Resizer (Editor <-> Output/Memory) -->
+        <div class="resizer resizer-v" id="verticalResizer" role="separator" aria-orientation="vertical" title="Drag to resize left/right panels (double-click to reset)"></div>
 
-        <!-- Memory Visualization Panel -->
-        <div class="panel memory-panel">
-            <div class="panel-header">
-                <h2><i class="fas fa-memory"></i> Memory Visualization</h2>
-                <div class="legend">
-                    <span class="legend-item">
-                        <span class="legend-color owned"></span> Owned
-                    </span>
-                    <span class="legend-item">
-                        <span class="legend-color borrowed"></span> Borrowed
-                    </span>
-                    <span class="legend-item">
-                        <span class="legend-color borrowed-mut"></span> Borrowed (mut)
-                    </span>
-                    <span class="legend-item">
-                        <span class="legend-color moved"></span> Moved
-                    </span>
+        <!-- Right Column: Output + Horizontal Resizer + Memory Visualization -->
+        <div class="right-pane" id="rightPane">
+            <!-- Output Panel -->
+            <div class="panel output-panel" id="outputPane">
+                <div class="panel-header">
+                    <h2><i class="fas fa-terminal"></i> Output</h2>
+                    <div class="panel-actions">
+                        <button id="clearOutputBtn" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm panel-expand-btn" data-expand-panel="outputPane" title="Maximize / Restore Output">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="output" class="output-content">
+                    <div class="output-placeholder">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Output will appear here after running your code</p>
+                    </div>
                 </div>
             </div>
-            <div id="memoryViz" class="memory-content">
-                <div class="memory-placeholder">
-                    <i class="fas fa-memory"></i>
-                    <p>Memory visualization will appear here after running your code</p>
+
+            <!-- Horizontal Drag Resizer (Output <-> Memory Visualization) -->
+            <div class="resizer resizer-h" id="horizontalResizer" role="separator" aria-orientation="horizontal" title="Drag to resize Output & Memory Visualization (double-click to reset)"></div>
+
+            <!-- Memory Visualization Panel -->
+            <div class="panel memory-panel" id="memoryPane">
+                <div class="panel-header">
+                    <h2><i class="fas fa-memory"></i> Memory Visualization</h2>
+                    <div class="panel-actions" style="align-items: center;">
+                        <div class="legend">
+                            <span class="legend-item">
+                                <span class="legend-color owned"></span> Owned
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color borrowed"></span> Borrowed
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color borrowed-mut"></span> Borrowed (mut)
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color moved"></span> Moved
+                            </span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm panel-expand-btn" data-expand-panel="memoryPane" title="Maximize / Restore Memory Visualization">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="memoryViz" class="memory-content">
+                    <div class="memory-placeholder">
+                        <i class="fas fa-memory"></i>
+                        <p>Memory visualization will appear here after running your code</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -859,7 +1021,7 @@
     <div id="loadingOverlay" class="loading-overlay" style="display: none;">
         <div class="loading-spinner">
             <i class="fas fa-spinner fa-spin"></i>
-            <p>Executing code with Miri...</p>
+            <p>Executing Rust code...</p>
         </div>
     </div>
 
@@ -981,10 +1143,10 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
     
-    <!-- Other Scripts -->
-    <script src="{% static 'debugger_js/editor.js' %}?v=5"></script>
-    <script src="{% static 'debugger_js/memory-visualizer.js' %}?v=4"></script>
-    <script src="{% static 'debugger_js/main.js' %}?v=4"></script>
+    <!-- Core Debugger Scripts (inlined from static/debugger_js so updates never stall on collectstatic) -->
+    {% if inline_editor_js %}<script>{{ inline_editor_js|safe }}</script>{% else %}<script src="{% static 'debugger_js/editor.js' %}?v=6"></script>{% endif %}
+    {% if inline_memory_js %}<script>{{ inline_memory_js|safe }}</script>{% else %}<script src="{% static 'debugger_js/memory-visualizer.js' %}?v=5"></script>{% endif %}
+    {% if inline_main_js %}<script>{{ inline_main_js|safe }}</script>{% else %}<script src="{% static 'debugger_js/main.js' %}?v=6"></script>{% endif %}
 {% endblock %}
 
 {% block extra_js %}

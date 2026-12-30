@@ -13,15 +13,27 @@ const stepState = {
     playTimer: null,
 };
 
-document.addEventListener('DOMContentLoaded', function() {
+function initDebuggerApp() {
+    if (window.__ACL_DEBUGGER_INIT__) return;
+    window.__ACL_DEBUGGER_INIT__ = true;
+
     // Initialize memory visualizer
     memoryVisualizer = new MemoryVisualizer('memoryViz');
     
     // Set up event listeners
     setupEventListeners();
+
+    // Enable resizable split panes & maximize controls
+    setupResizablePanes();
     
     console.log('Rust Visual Memory Debugger initialized');
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDebuggerApp);
+} else {
+    initDebuggerApp();
+}
 
 function setupEventListeners() {
     // Run button
@@ -96,25 +108,12 @@ function setupEventListeners() {
     if (clearOutputBtn) {
         clearOutputBtn.addEventListener('click', clearOutput);
     }
-    
-    // Miri toggle
-    const miriToggle = document.getElementById('miriToggle');
-    if (miriToggle) {
-        miriToggle.addEventListener('change', updateRunButtonText);
-        updateRunButtonText(); // Initialize button text
-    }
 }
 
 function updateRunButtonText() {
-    const miriToggle = document.getElementById('miriToggle');
     const runBtn = document.getElementById('runBtn');
-    
-    if (runBtn && miriToggle) {
-        if (miriToggle.checked) {
-            runBtn.innerHTML = '<i class="fas fa-play"></i> Run with Miri';
-        } else {
-            runBtn.innerHTML = '<i class="fas fa-play"></i> Run';
-        }
+    if (runBtn) {
+        runBtn.innerHTML = '<i class="fas fa-play"></i> Run';
     }
 }
 
@@ -186,8 +185,6 @@ function showExampleMenu() {
 
 async function runCode() {
     const code = getEditorCode();
-    const miriToggle = document.getElementById('miriToggle');
-    const useMiri = miriToggle ? miriToggle.checked : true;
     
     if (!code.trim()) {
         showOutput('Error: No code to execute', 'error');
@@ -195,7 +192,7 @@ async function runCode() {
     }
     
     // Show loading
-    showLoading(true, useMiri);
+    showLoading(true);
     clearOutput();
     memoryVisualizer.clear();
     
@@ -207,14 +204,14 @@ async function runCode() {
             },
             body: JSON.stringify({ 
                 code: code,
-                use_miri: useMiri
+                use_miri: false
             })
         });
         
         const result = await response.json();
         
         if (response.ok) {
-            handleExecutionResult(result, useMiri);
+            handleExecutionResult(result);
         } else {
             showOutput(`Error: ${result.error || 'Unknown error'}`, 'error');
         }
@@ -222,20 +219,13 @@ async function runCode() {
         showOutput(`Network Error: ${error.message}`, 'error');
         console.error('Execution error:', error);
     } finally {
-        showLoading(false, useMiri);
+        showLoading(false);
     }
 }
 
-function handleExecutionResult(result, useMiri) {
+function handleExecutionResult(result) {
     // Display stdout/stderr
     let output = '';
-    
-    // Show execution mode badge
-    const modeBadge = useMiri 
-        ? '<span class="mode-badge mode-badge-miri">Miri Mode</span>'
-        : '<span class="mode-badge mode-badge-normal">Normal Mode</span>';
-    
-    output += `<div class="execution-mode-info">${modeBadge}</div>`;
     
     if (result.stdout) {
         output += `<div class="output-section output-stdout">
@@ -257,12 +247,8 @@ function handleExecutionResult(result, useMiri) {
     
     showOutput(output, result.success ? 'success' : 'error');
     
-    // Visualize memory trace (only in Miri mode)
-    if (useMiri && result.memory_trace) {
+    if (result.memory_trace) {
         memoryVisualizer.visualize(result.memory_trace);
-    } else if (!useMiri) {
-        // Show info message in memory panel for normal mode
-        memoryVisualizer.showMessage('Memory visualization is only available in Miri mode. Toggle Miri to see memory traces.');
     } else {
         memoryVisualizer.showPlaceholder();
     }
@@ -286,15 +272,14 @@ function clearOutput() {
     `;
 }
 
-function showLoading(show, useMiri = true) {
+function showLoading(show) {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay) {
         if (show) {
-            const message = useMiri ? 'Executing code with Miri...' : 'Executing code...';
             overlay.innerHTML = `
                 <div class="loading-spinner">
                     <i class="fas fa-spinner fa-spin"></i>
-                    <p>${message}</p>
+                    <p>Executing Rust code...</p>
                 </div>
             `;
         }
@@ -360,7 +345,13 @@ async function startStepExecution() {
             body: JSON.stringify({ code }),
         });
 
-        const result = await response.json();
+        const rawText = await response.text();
+        let result;
+        try {
+            result = JSON.parse(rawText);
+        } catch (_e) {
+            throw new Error(`Unexpected server response (HTTP ${response.status}). Make sure the backend server is reloaded.`);
+        }
 
         if (!response.ok || !result.success) {
             exitStepMode();
@@ -570,6 +561,167 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// Resizable split panes + per-panel maximize/restore
+function setupResizablePanes() {
+    const workspace = document.getElementById('debuggerWorkspace');
+    const editorPane = document.getElementById('editorPane');
+    const rightPane = document.getElementById('rightPane');
+    const outputPane = document.getElementById('outputPane');
+    const memoryPane = document.getElementById('memoryPane');
+    const vResizer = document.getElementById('verticalResizer');
+    const hResizer = document.getElementById('horizontalResizer');
+
+    if (!workspace || !editorPane || !rightPane || !outputPane || !memoryPane) return;
+
+    const DEFAULT_LEFT = 48;
+    const DEFAULT_TOP = 42;
+
+    const applyLeftPct = (pct) => {
+        const clamped = Math.max(20, Math.min(80, pct));
+        editorPane.style.flex = `0 0 ${clamped}%`;
+        rightPane.style.flex = `1 1 ${100 - clamped}%`;
+        try { localStorage.setItem('acl_rust_split_left', String(clamped.toFixed(1))); } catch (_e) {}
+        if (window.editor && typeof window.editor.layout === 'function') window.editor.layout();
+    };
+
+    const applyTopPct = (pct) => {
+        const clamped = Math.max(15, Math.min(85, pct));
+        outputPane.style.flex = `0 0 ${clamped}%`;
+        memoryPane.style.flex = `1 1 ${100 - clamped}%`;
+        try { localStorage.setItem('acl_rust_split_top', String(clamped.toFixed(1))); } catch (_e) {}
+    };
+
+    // Restore saved split ratios if present
+    try {
+        const savedLeft = parseFloat(localStorage.getItem('acl_rust_split_left'));
+        if (!Number.isNaN(savedLeft)) applyLeftPct(savedLeft);
+        const savedTop = parseFloat(localStorage.getItem('acl_rust_split_top'));
+        if (!Number.isNaN(savedTop)) applyTopPct(savedTop);
+    } catch (_e) {}
+
+    // Vertical drag (Editor <-> Right Pane)
+    if (vResizer) {
+        const onStartV = (startEvent) => {
+            startEvent.preventDefault();
+            vResizer.classList.add('dragging');
+            document.body.classList.add('is-resizing', 'is-resizing-col');
+
+            const onMove = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const rect = workspace.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                const pct = ((clientX - rect.left) / rect.width) * 100;
+                applyLeftPct(pct);
+            };
+            const onEnd = () => {
+                vResizer.classList.remove('dragging');
+                document.body.classList.remove('is-resizing', 'is-resizing-col');
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onEnd);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onEnd);
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        };
+        vResizer.addEventListener('mousedown', onStartV);
+        vResizer.addEventListener('touchstart', onStartV, { passive: false });
+        vResizer.addEventListener('dblclick', () => applyLeftPct(DEFAULT_LEFT));
+    }
+
+    // Horizontal drag (Output <-> Memory Visualization)
+    if (hResizer) {
+        const onStartH = (startEvent) => {
+            startEvent.preventDefault();
+            hResizer.classList.add('dragging');
+            document.body.classList.add('is-resizing', 'is-resizing-row');
+
+            const onMove = (e) => {
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const rect = rightPane.getBoundingClientRect();
+                if (rect.height <= 0) return;
+                const pct = ((clientY - rect.top) / rect.height) * 100;
+                applyTopPct(pct);
+            };
+            const onEnd = () => {
+                hResizer.classList.remove('dragging');
+                document.body.classList.remove('is-resizing', 'is-resizing-row');
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onEnd);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onEnd);
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        };
+        hResizer.addEventListener('mousedown', onStartH);
+        hResizer.addEventListener('touchstart', onStartH, { passive: false });
+        hResizer.addEventListener('dblclick', () => applyTopPct(DEFAULT_TOP));
+    }
+
+    // Per-panel maximize / restore buttons
+    let maximizedId = null;
+    const setMaximized = (panelId) => {
+        maximizedId = maximizedId === panelId ? null : panelId;
+        const allNodes = [editorPane, rightPane, outputPane, memoryPane, vResizer, hResizer];
+        allNodes.forEach((n) => {
+            if (!n) return;
+            n.classList.remove('panel-hidden', 'panel-maximized');
+        });
+
+        if (maximizedId === 'editorPane') {
+            rightPane.classList.add('panel-hidden');
+            if (vResizer) vResizer.classList.add('panel-hidden');
+            editorPane.classList.add('panel-maximized');
+        } else if (maximizedId === 'outputPane') {
+            editorPane.classList.add('panel-hidden');
+            if (vResizer) vResizer.classList.add('panel-hidden');
+            memoryPane.classList.add('panel-hidden');
+            if (hResizer) hResizer.classList.add('panel-hidden');
+            rightPane.classList.add('panel-maximized');
+            outputPane.classList.add('panel-maximized');
+        } else if (maximizedId === 'memoryPane') {
+            editorPane.classList.add('panel-hidden');
+            if (vResizer) vResizer.classList.add('panel-hidden');
+            outputPane.classList.add('panel-hidden');
+            if (hResizer) hResizer.classList.add('panel-hidden');
+            rightPane.classList.add('panel-maximized');
+            memoryPane.classList.add('panel-maximized');
+        }
+
+        document.querySelectorAll('.panel-expand-btn').forEach((btn) => {
+            const target = btn.getAttribute('data-expand-panel');
+            const icon = btn.querySelector('i');
+            if (!icon) return;
+            if (target === maximizedId) {
+                icon.className = 'fas fa-compress';
+                btn.title = 'Restore split layout';
+            } else {
+                icon.className = 'fas fa-expand';
+                btn.title = 'Maximize panel';
+            }
+        });
+
+        if (window.editor && typeof window.editor.layout === 'function') {
+            requestAnimationFrame(() => window.editor.layout());
+        }
+    };
+
+    document.querySelectorAll('.panel-expand-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            setMaximized(btn.getAttribute('data-expand-panel'));
+        });
+    });
+}
+
+// Expose primary entrypoints globally
+window.runCode = runCode;
+window.startStepExecution = startStepExecution;
 
 // Keyboard shortcuts
 document.addEventListener('keydown', function(e) {

@@ -213,9 +213,25 @@ def index(request):
     return render(request, 'debugger/home.html')
 
 
+def _read_debugger_js(filename: str) -> str:
+    """Read a debugger JS asset from static/debugger_js so updates apply immediately without collectstatic."""
+    from django.conf import settings
+    import os
+    path = os.path.join(settings.BASE_DIR, 'static', 'debugger_js', filename)
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return f.read().replace('</script>', '<\\/script>')
+    except OSError:
+        return ''
+
+
 def rust_editor(request):
     """Rust debugger interface"""
-    return render(request, 'debugger/rust_editor.html')
+    return render(request, 'debugger/rust_editor.html', {
+        'inline_editor_js': _read_debugger_js('editor.js'),
+        'inline_memory_js': _read_debugger_js('memory-visualizer.js'),
+        'inline_main_js': _read_debugger_js('main.js'),
+    })
 
 
 def python_editor(request):
@@ -253,57 +269,32 @@ def execute_code(request):
         # Create execution record
         execution = CodeExecution.objects.create(code=code, status='running')
         
-        # Execute code
+        # Execute Rust code normally and attach real Stack/Heap/Ownership memory snapshot
         executor = RustExecutor()
-        
-        if use_miri:
-            # Execute with Miri for memory tracing
-            result = executor.execute_with_miri(code)
+        result = executor.execute_normal(code)
 
-            # Enrich with real Ownership + Stack/Heap memory snapshot when available
-            memory_trace = None
-            if result.get('success'):
-                try:
-                    trace_result = RustStepTracer().trace(code)
-                    if trace_result.get('success') and trace_result.get('steps'):
-                        memory_trace = RustStepTracer.get_summary_memory(trace_result['steps'])
-                except Exception:
-                    memory_trace = None
+        memory_trace = None
+        if result.get('success'):
+            try:
+                trace_result = RustStepTracer().trace(code)
+                if trace_result.get('success') and trace_result.get('steps'):
+                    memory_trace = RustStepTracer.get_summary_memory(trace_result['steps'])
+            except Exception:
+                memory_trace = None
 
-            if not memory_trace:
-                parser = MiriParser()
-                memory_trace = parser.parse(result.get('miri_output', ''))
-            
-            # Update execution record
-            execution.execution_output = result.get('stdout', '')
-            execution.miri_trace = memory_trace
-            execution.status = 'completed' if result.get('success') else 'failed'
-            execution.save()
-            
-            return JsonResponse({
-                'execution_id': execution.id,
-                'success': result.get('success', False),
-                'stdout': result.get('stdout', ''),
-                'stderr': result.get('stderr', ''),
-                'memory_trace': memory_trace,
-                'mode': 'miri'
-            })
-        else:
-            # Execute normally without Miri
-            result = executor.execute_normal(code)
-            
-            # Update execution record
-            execution.execution_output = result.get('stdout', '')
-            execution.status = 'completed' if result.get('success') else 'failed'
-            execution.save()
-            
-            return JsonResponse({
-                'execution_id': execution.id,
-                'success': result.get('success', False),
-                'stdout': result.get('stdout', ''),
-                'stderr': result.get('stderr', ''),
-                'mode': 'normal'
-            })
+        execution.execution_output = result.get('stdout', '')
+        execution.miri_trace = memory_trace
+        execution.status = 'completed' if result.get('success') else 'failed'
+        execution.save()
+
+        return JsonResponse({
+            'execution_id': execution.id,
+            'success': result.get('success', False),
+            'stdout': result.get('stdout', ''),
+            'stderr': result.get('stderr', ''),
+            'memory_trace': memory_trace,
+            'mode': 'normal'
+        })
     
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
