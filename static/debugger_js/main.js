@@ -865,6 +865,44 @@ function resetExecutionPanels() {
     }
 }
 
+function buildSnapshotCellStrip(kind, valueStr) {
+    if (memoryVisualizer && typeof memoryVisualizer.parseCollectionCells === 'function') {
+        const parsed = memoryVisualizer.parseCollectionCells(kind, valueStr);
+        if (parsed) {
+            if (!parsed.cells || parsed.cells.length === 0) {
+                return '<div class="snap-empty-cells">(empty — 0 elements)</div>';
+            }
+            let html = '<div class="snap-cell-strip">';
+            parsed.cells.forEach((cellVal, idx) => {
+                html += `<div class="snap-cell">
+                    <div class="snap-cell-idx">${idx}</div>
+                    <div class="snap-cell-type">${escapeHtml(parsed.elemType)}</div>
+                    <div class="snap-cell-val">${escapeHtml(cellVal)}</div>
+                </div>`;
+            });
+            if (parsed.truncated) {
+                html += `<div class="snap-cell snap-cell-more">
+                    <div class="snap-cell-idx">…</div>
+                    <div class="snap-cell-type">total</div>
+                    <div class="snap-cell-val">${parsed.totalCount}</div>
+                </div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+    }
+    const innerType = memoryVisualizer && typeof memoryVisualizer.extractInnerType === 'function'
+        ? memoryVisualizer.extractInnerType(kind)
+        : kind;
+    return `<div class="snap-cell-strip">
+        <div class="snap-cell snap-cell-single">
+            <div class="snap-cell-idx">0</div>
+            <div class="snap-cell-type">${escapeHtml(innerType || 'val')}</div>
+            <div class="snap-cell-val">${escapeHtml(valueStr || '(empty)')}</div>
+        </div>
+    </div>`;
+}
+
 function buildSnapshotMemoryHtml(memoryTrace) {
     if (!memoryTrace || (!memoryTrace.stack && !memoryTrace.heap && !memoryTrace.categories)) {
         return '<p class="muted">No memory trace captured yet. Click <strong>Run</strong> or <strong>Step Line-by-Line</strong> before taking a snapshot to include Stack, Heap, and Ownership details.</p>';
@@ -903,65 +941,126 @@ function buildSnapshotMemoryHtml(memoryTrace) {
     });
     html += '</div>';
 
-    // Stack & Heap side-by-side
-    html += '<div class="mem-two-col">';
+    // Visual Stack <-> Heap Diagram with SVG Arrows (mirrors the live Memory Visualization panel)
+    const ownershipMap = memoryTrace.ownership || {};
+    const ownLabel = (o) =>
+        o === 'borrowed_mut' ? 'Borrowed (mut)' : o === 'borrowed' ? 'Borrowed' : o === 'moved' ? 'Moved' : 'Owned';
 
-    // Stack frames
-    html += '<div class="mem-box"><h3>Stack Memory (Call Frames)</h3>';
+    html += `<div class="snap-diagram-section">
+        <div class="snap-diagram-head">
+            <h3>Visual Memory Diagram — Stack &amp; Heap</h3>
+            <div class="snap-arrow-legend">
+                <span><i class="leg-line leg-heap"></i> Owns Heap</span>
+                <span><i class="leg-line leg-imm"></i> &amp; Borrow</span>
+                <span><i class="leg-line leg-mut"></i> &amp;mut Borrow</span>
+                <span><i class="leg-line leg-move"></i> Moved</span>
+            </div>
+        </div>
+        <div class="snap-diagram-canvas">
+            <svg class="snap-arrow-svg"></svg>
+            <div class="snap-columns">`;
+
+    // LEFT COLUMN: STACK FRAMES
+    html += '<div class="snap-col snap-stack-col"><div class="snap-col-title">Stack</div>';
     const stackFrames = memoryTrace.stack || [];
     if (stackFrames.length === 0) {
         html += '<p class="muted small">No active stack frames</p>';
     } else {
         stackFrames.forEach((fr, idx) => {
-            html += `<div class="frame-card">
-                <div class="frame-title">Frame ${idx}: ${escapeHtml(fr.name || 'main')}()${fr.line ? ` — Line ${fr.line}` : ''}</div>`;
+            html += `<div class="snap-frame">
+                <div class="snap-frame-head">
+                    <span>${escapeHtml(fr.name || 'main')}()</span>
+                    <span class="snap-frame-meta">Frame ${idx}${fr.line ? ` · Line ${fr.line}` : ''}</span>
+                </div>`;
             const locals = fr.locals || [];
             if (locals.length === 0) {
                 html += '<div class="muted small" style="padding:6px 8px;">No initialized locals</div>';
             } else {
-                html += '<table class="snap-table"><thead><tr><th>Var</th><th>Ownership</th><th>Type</th><th>Stack Value / Handle</th><th>Address</th></tr></thead><tbody>';
+                html += '<div class="snap-stack-rows">';
                 locals.forEach((v) => {
-                    const own = v.ownership || 'owned';
-                    const sv = v.stack_value !== undefined && v.stack_value !== '' ? v.stack_value : (v.value || '');
-                    html += `<tr>
-                        <td><strong>${escapeHtml(v.name || v.variable || '')}</strong></td>
-                        <td><span class="own-badge own-${escapeHtml(own)}">${escapeHtml(own.replace('_', ' '))}</span></td>
-                        <td><code>${escapeHtml(v.type || v.kind || '')}</code></td>
-                        <td><code>${escapeHtml(String(sv))}</code></td>
-                        <td><code>${escapeHtml(v.ptr || '')}${v.size ? ` (${v.size}B)` : ''}</code></td>
-                    </tr>`;
+                    const own = v.ownership || ownershipMap[v.ptr] || 'owned';
+                    const name = v.name || v.variable || 'unnamed';
+                    const type = v.type || v.kind || '';
+                    const isRef = type.startsWith('&');
+                    const isMoved = own === 'moved';
+                    const isHeapOwner = Boolean(v.heap_ptr) && !isMoved;
+                    const inlineArr =
+                        !isHeapOwner && !isRef && !isMoved && memoryVisualizer
+                            ? memoryVisualizer.parseCollectionCells(type, v.value)
+                            : null;
+
+                    let boxHtml = '';
+                    if (isMoved) {
+                        boxHtml = `<div class="snap-ptr-box snap-ptr-moved">
+                            <div><div class="snap-box-type">${escapeHtml(type)}</div><div class="snap-box-sub">${escapeHtml(v.status_note || 'Moved')}</div></div>
+                            <span class="snap-dot snap-dot-move" data-arrow-src="move:${escapeHtml(name)}"></span>
+                        </div>`;
+                    } else if (isRef) {
+                        const rk = own === 'borrowed_mut' ? 'mut' : 'imm';
+                        boxHtml = `<div class="snap-ptr-box snap-ptr-${rk}">
+                            <div><div class="snap-box-type">${escapeHtml(type)}</div><div class="snap-box-sub">${escapeHtml(v.status_note || 'reference')}</div></div>
+                            <span class="snap-dot snap-dot-${rk}" data-arrow-src="ref:${escapeHtml(name)}"></span>
+                        </div>`;
+                    } else if (isHeapOwner) {
+                        boxHtml = `<div class="snap-ptr-box snap-ptr-heap">
+                            <div><div class="snap-box-type">${escapeHtml(type)}</div><div class="snap-box-sub">${escapeHtml(v.stack_value || v.heap_ptr)}</div></div>
+                            <span class="snap-dot snap-dot-${escapeHtml(own)}" data-arrow-src="heap:${escapeHtml(name)}"></span>
+                        </div>`;
+                    } else if (inlineArr) {
+                        boxHtml = `<div class="snap-inline-arr">
+                            <div class="snap-box-type">${escapeHtml(type)}</div>
+                            ${buildSnapshotCellStrip(type, v.value)}
+                        </div>`;
+                    } else {
+                        boxHtml = `<div class="snap-prim-box">
+                            <div class="snap-box-type">${escapeHtml(type)}</div>
+                            <div class="snap-prim-val">${escapeHtml(v.value != null ? String(v.value) : '')}</div>
+                        </div>`;
+                    }
+
+                    html += `<div class="snap-stack-row own-row-${escapeHtml(own)}${isMoved ? ' is-moved' : ''}" data-var-target="${escapeHtml(name)}">
+                        <div class="snap-var-label">
+                            <div class="snap-var-name">${escapeHtml(name)}</div>
+                            <span class="own-badge own-${escapeHtml(own)}">${escapeHtml(ownLabel(own))}</span>
+                            ${v.ptr ? `<div class="snap-addr">${escapeHtml(v.ptr)}${v.size ? ` (${v.size}B)` : ''}</div>` : ''}
+                        </div>
+                        <div class="snap-var-box">${boxHtml}</div>
+                    </div>`;
                 });
-                html += '</tbody></table>';
+                html += '</div>';
             }
             html += '</div>';
         });
     }
     html += '</div>';
 
-    // Heap blocks
-    html += '<div class="mem-box"><h3>Heap Memory (Dynamic Allocations)</h3>';
+    // RIGHT COLUMN: HEAP BLOCKS
+    html += '<div class="snap-col snap-heap-col"><div class="snap-col-title">Heap</div>';
     const heapBlocks = memoryTrace.heap || [];
     if (heapBlocks.length === 0) {
         html += '<p class="muted small">No dynamic heap allocations at this step</p>';
     } else {
         heapBlocks.forEach((h) => {
+            const own = h.ownership || ownershipMap[h.ptr] || 'owned';
+            const owner = h.owner || h.variable || 'heap';
+            const kind = h.kind || 'heap allocation';
             const meta = [];
             if (h.len !== null && h.len !== undefined) meta.push(`len: ${h.len}`);
             if (h.cap !== null && h.cap !== undefined) meta.push(`cap: ${h.cap}`);
             if (h.size) meta.push(`${h.size} B`);
-            html += `<div class="heap-card">
-                <div class="heap-head">
-                    <span><strong>Owner: ${escapeHtml(h.owner || h.variable || '')}</strong> &middot; <code>${escapeHtml(h.kind || '')}</code></span>
-                    <span class="own-badge own-${escapeHtml(h.ownership || 'owned')}">${escapeHtml((h.ownership || 'owned').replace('_', ' '))}</span>
+            html += `<div class="snap-heap-card own-heap-${escapeHtml(own)}" data-heap-target="${escapeHtml(owner)}" data-ownership="${escapeHtml(own)}">
+                <div class="snap-heap-head">
+                    <span><strong>${escapeHtml(kind)}</strong> <span class="snap-heap-owner">(${escapeHtml(owner)})</span></span>
+                    <span class="own-badge own-${escapeHtml(own)}">${escapeHtml(ownLabel(own))}</span>
                 </div>
-                <div class="heap-val"><code>${escapeHtml(String(h.value || '(empty)'))}</code></div>
-                <div class="heap-meta"><code>${escapeHtml(h.ptr || '')}</code>${meta.length ? ` &middot; ${escapeHtml(meta.join(' • '))}` : ''}</div>
+                ${buildSnapshotCellStrip(kind, h.value != null ? String(h.value) : '')}
+                <div class="snap-heap-meta"><code>${escapeHtml(h.ptr || '')}</code>${meta.length ? `<span>${escapeHtml(meta.join(' • '))}</span>` : ''}</div>
             </div>`;
         });
     }
-    html += '</div></div>';
+    html += '</div></div></div></div>';
 
-    // Pointers, Borrows & Moves
+    // Textual summary of Pointers, Borrows & Moves
     const ptrs = memoryTrace.pointers || [];
     if (ptrs.length > 0) {
         html += '<h3>Pointers, Borrows &amp; Ownership Transfers</h3><ul class="ptr-list">';
@@ -972,6 +1071,120 @@ function buildSnapshotMemoryHtml(memoryTrace) {
     }
 
     return html;
+}
+
+function drawSnapshotArrows(frameDoc, memoryTrace) {
+    if (!frameDoc || !memoryTrace) return;
+    const canvas = frameDoc.querySelector('.snap-diagram-canvas');
+    if (!canvas) return;
+    const svg = canvas.querySelector('.snap-arrow-svg');
+    if (!svg) return;
+
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const w = Math.ceil(rect.width);
+    const h = Math.ceil(rect.height);
+    svg.setAttribute('width', String(w));
+    svg.setAttribute('height', String(h));
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const makeEl = (tag, attrs) => {
+        const el = frameDoc.createElementNS(SVG_NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+    };
+
+    const colors = {
+        owned: '#15803d',
+        heap: '#15803d',
+        immutable: '#0369a1',
+        borrowed: '#0369a1',
+        mutable: '#7e22ce',
+        borrowed_mut: '#7e22ce',
+        move: '#dc2626',
+    };
+
+    // Draw cubic Bezier + explicit vector <polygon> arrowhead (100% reliable in all Print-to-PDF engines)
+    const addArrow = (x1, y1, cx1, cy1, cx2, cy2, x2, y2, colorKey, dashed = false) => {
+        const color = colors[colorKey] || '#0369a1';
+        // Compute incoming tangent at endpoint (x2, y2)
+        let tx = x2 - cx2;
+        let ty = y2 - cy2;
+        const mag = Math.hypot(tx, ty) || 1;
+        tx /= mag;
+        ty /= mag;
+        const headLen = 8.5;
+        const headHalfW = 4.2;
+        const bx = x2 - tx * headLen;
+        const by = y2 - ty * headLen;
+        const px = -ty * headHalfW;
+        const py = tx * headHalfW;
+
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${bx.toFixed(1)} ${by.toFixed(1)}`;
+        svg.appendChild(makeEl('circle', { cx: x1.toFixed(1), cy: y1.toFixed(1), r: '3.2', fill: color }));
+        const pathAttrs = {
+            d,
+            fill: 'none',
+            stroke: color,
+            'stroke-width': '2',
+            'stroke-linecap': 'round',
+        };
+        if (dashed) pathAttrs['stroke-dasharray'] = '5,3';
+        svg.appendChild(makeEl('path', pathAttrs));
+        const pts = `${x2.toFixed(1)},${y2.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}`;
+        svg.appendChild(makeEl('polygon', { points: pts, fill: color }));
+    };
+
+    const findAttr = (attr, val) => {
+        const all = canvas.querySelectorAll(`[${attr}]`);
+        for (let i = 0; i < all.length; i++) {
+            if (all[i].getAttribute(attr) === val) return all[i];
+        }
+        return null;
+    };
+
+    // 1. Stack -> Heap ownership arrows
+    canvas.querySelectorAll('[data-arrow-src^="heap:"]').forEach((dot) => {
+        const owner = dot.getAttribute('data-arrow-src').slice(5);
+        const target = findAttr('data-heap-target', owner);
+        if (!target) return;
+        const dRect = dot.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        const x1 = dRect.left + dRect.width / 2 - rect.left;
+        const y1 = dRect.top + dRect.height / 2 - rect.top;
+        const x2 = tRect.left - rect.left - 2;
+        const y2 = tRect.top + Math.min(28, tRect.height / 2) - rect.top;
+        const dx = Math.max(32, Math.abs(x2 - x1) * 0.45);
+        const own = target.getAttribute('data-ownership') || 'owned';
+        const colorKey = own === 'borrowed_mut' ? 'borrowed_mut' : own === 'borrowed' ? 'borrowed' : 'heap';
+        addArrow(x1, y1, x1 + dx, y1, x2 - dx, y2, x2, y2, colorKey, false);
+    });
+
+    // 2. Borrow & Move arrows (Stack -> Stack outward right arcs)
+    let stackArcCount = 0;
+    (memoryTrace.pointers || []).forEach((ptr) => {
+        if (ptr.kind === 'heap') return;
+        const prefix = ptr.kind === 'move' ? 'move:' : 'ref:';
+        const dot = findAttr('data-arrow-src', prefix + ptr.from);
+        const targetRow = findAttr('data-var-target', ptr.to);
+        if (!dot || !targetRow) return;
+
+        const dRect = dot.getBoundingClientRect();
+        const tRect = targetRow.getBoundingClientRect();
+        const x1 = dRect.left + dRect.width / 2 - rect.left;
+        const y1 = dRect.top + dRect.height / 2 - rect.top;
+        const x2 = tRect.right - rect.left + 2;
+        const y2 = tRect.top + tRect.height / 2 - rect.top;
+        const ctrlX = Math.max(x1, x2) + 26 + stackArcCount * 12;
+
+        const isMove = ptr.kind === 'move';
+        const colorKey = isMove ? 'move' : ptr.kind === 'mutable' ? 'mutable' : 'immutable';
+        addArrow(x1, y1, ctrlX, y1, ctrlX, y2, x2, y2, colorKey, isMove);
+        stackArcCount += 1;
+    });
 }
 
 function exportExecutionSnapshotPDF() {
@@ -1026,7 +1239,8 @@ function exportExecutionSnapshotPDF() {
         return s;
     })();
 
-    const memoryHtml = buildSnapshotMemoryHtml(memoryVisualizer ? memoryVisualizer.memoryTrace : null);
+    const currentMemoryTrace = memoryVisualizer ? memoryVisualizer.memoryTrace : null;
+    const memoryHtml = buildSnapshotMemoryHtml(currentMemoryTrace);
     const safeFileTitle = `Rust_Snapshot_${exampleTitle.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
 
     const snapshotDoc = `<!DOCTYPE html>
@@ -1037,14 +1251,14 @@ function exportExecutionSnapshotPDF() {
 <style>
   @page { size: A4; margin: 12mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; color: #0f172a; background: #ffffff; margin: 0; font-size: 10pt; line-height: 1.45; }
-  .header { background: #1E3557; color: #ffffff; padding: 14px 18px; border-radius: 10px; border-bottom: 4px solid #FF5B5B; margin-bottom: 14px; }
-  .header h1 { margin: 0 0 4px; font-size: 15pt; font-weight: 800; }
-  .header-meta { font-size: 8.5pt; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 14px; }
-  .expl-box { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 6px; padding: 8px 12px; margin-bottom: 14px; font-size: 9pt; color: #1e3a8a; }
-  h2 { font-size: 11.5pt; color: #1E3557; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #e2e8f0; page-break-after: avoid; }
-  h3 { font-size: 9.5pt; color: #1E3557; margin: 10px 0 6px; page-break-after: avoid; }
-  .code-table { width: 100%; border-collapse: collapse; font-family: Consolas, Monaco, monospace; font-size: 8.5pt; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+  body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; color: #0f172a; background: #ffffff; margin: 0; font-size: 9.5pt; line-height: 1.4; }
+  .header { background: #1E3557; color: #ffffff; padding: 12px 16px; border-radius: 9px; border-bottom: 4px solid #FF5B5B; margin-bottom: 12px; }
+  .header h1 { margin: 0 0 4px; font-size: 14.5pt; font-weight: 800; }
+  .header-meta { font-size: 8.2pt; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 14px; }
+  .expl-box { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 6px; padding: 7px 11px; margin-bottom: 12px; font-size: 8.8pt; color: #1e3a8a; }
+  h2 { font-size: 11pt; color: #1E3557; margin: 13px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #e2e8f0; page-break-after: avoid; }
+  h3 { font-size: 9.2pt; color: #1E3557; margin: 9px 0 6px; page-break-after: avoid; }
+  .code-table { width: 100%; border-collapse: collapse; font-family: Consolas, Monaco, monospace; font-size: 8.2pt; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
   .code-table td { padding: 1.5px 6px; vertical-align: top; white-space: pre-wrap; word-break: break-word; }
   .ln-mark { width: 16px; text-align: center; font-weight: 800; }
   .m-curr { color: #e11d48; }
@@ -1054,50 +1268,92 @@ function exportExecutionSnapshotPDF() {
   .line-curr { background: #ffe4e6; }
   .line-prev { background: #dcfce7; }
   .out-block { border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; overflow: hidden; page-break-inside: avoid; }
-  .out-label { font-size: 8pt; font-weight: 700; text-transform: uppercase; padding: 4px 10px; background: #f1f5f9; color: #1E3557; }
+  .out-label { font-size: 7.8pt; font-weight: 700; text-transform: uppercase; padding: 4px 10px; background: #f1f5f9; color: #1E3557; }
   .out-stdout { border-left: 4px solid #16a34a; }
   .out-stderr { border-left: 4px solid #dc2626; }
-  .out-block pre { margin: 0; padding: 8px 10px; font-family: Consolas, Monaco, monospace; font-size: 8.5pt; white-space: pre-wrap; word-break: break-word; background: #ffffff; color: #0f172a; }
+  .out-block pre { margin: 0; padding: 7px 10px; font-family: Consolas, Monaco, monospace; font-size: 8.2pt; white-space: pre-wrap; word-break: break-word; background: #ffffff; color: #0f172a; }
   .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-  .cat-card { border: 1px solid #cbd5e1; border-top: 3px solid #4caf50; border-radius: 6px; padding: 7px 9px; background: #f8fafc; page-break-inside: avoid; }
+  .cat-card { border: 1px solid #cbd5e1; border-top: 3px solid #4caf50; border-radius: 6px; padding: 6px 8px; background: #f8fafc; page-break-inside: avoid; }
   .cat-owned { border-top-color: #16a34a; }
   .cat-borrowed { border-top-color: #0284c7; }
   .cat-borrowed-mut { border-top-color: #9333ea; }
   .cat-moved { border-top-color: #dc2626; }
-  .cat-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 8.8pt; margin-bottom: 5px; color: #1E3557; }
-  .pill { background: #e2e8f0; padding: 0 6px; border-radius: 999px; font-size: 8pt; }
-  .var-row { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; margin-bottom: 4px; font-size: 8pt; }
+  .cat-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 8.5pt; margin-bottom: 4px; color: #1E3557; }
+  .pill { background: #e2e8f0; padding: 0 6px; border-radius: 999px; font-size: 7.8pt; }
+  .var-row { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; margin-bottom: 4px; font-size: 7.8pt; }
   .strike { text-decoration: line-through; color: #b91c1c; }
   .type-tag { color: #0369a1; font-family: Consolas, monospace; margin-left: 4px; }
-  .loc-tag { float: right; font-size: 7pt; background: #e2e8f0; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+  .loc-tag { float: right; font-size: 6.8pt; background: #e2e8f0; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
   .val-line { font-family: Consolas, monospace; color: #15803d; font-weight: 600; margin-top: 1px; }
-  .note-line { color: #475569; font-size: 7.5pt; }
-  .mem-two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
-  .mem-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: #ffffff; }
-  .frame-card { border: 1px solid #cbd5e1; border-radius: 5px; margin-bottom: 8px; overflow: hidden; page-break-inside: avoid; }
-  .frame-title { background: #e2e8f0; padding: 4px 8px; font-family: Consolas, monospace; font-weight: 700; font-size: 8.5pt; color: #0f172a; }
-  .snap-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
-  .snap-table th, .snap-table td { border-top: 1px solid #e2e8f0; padding: 3px 5px; text-align: left; word-break: break-word; }
-  .snap-table th { background: #f8fafc; color: #334155; }
-  .own-badge { display: inline-block; padding: 1px 5px; border-radius: 999px; font-size: 6.8pt; font-weight: 700; text-transform: uppercase; }
-  .own-owned { background: #dcfce7; color: #166534; }
-  .own-borrowed { background: #e0f2fe; color: #075985; }
-  .own-borrowed_mut { background: #f3e8ff; color: #6b21a8; }
-  .own-moved { background: #fee2e2; color: #991b1b; }
-  .heap-card { border: 1px solid #cbd5e1; border-left: 4px solid #16a34a; border-radius: 5px; padding: 6px 8px; margin-bottom: 6px; background: #fefce8; page-break-inside: avoid; }
-  .heap-head { display: flex; justify-content: space-between; font-size: 8pt; margin-bottom: 3px; }
-  .heap-val { background: #ffffff; border: 1px dashed #ca8a04; padding: 4px 6px; border-radius: 4px; font-size: 8.2pt; color: #0f172a; word-break: break-word; }
-  .heap-meta { font-size: 7.2pt; color: #475569; margin-top: 3px; }
-  .ptr-list { margin: 4px 0 0; padding-left: 16px; font-size: 8.2pt; }
+  .note-line { color: #475569; font-size: 7.2pt; }
+
+  /* Visual Stack <-> Heap Diagram with SVG Arrows */
+  .snap-diagram-section { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid; }
+  .snap-diagram-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .snap-diagram-head h3 { margin: 0; }
+  .snap-arrow-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 7.5pt; color: #334155; font-weight: 600; }
+  .snap-arrow-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .leg-line { display: inline-block; width: 16px; height: 2.5px; vertical-align: middle; }
+  .leg-heap { background: #15803d; }
+  .leg-imm { background: #0369a1; }
+  .leg-mut { background: #7e22ce; }
+  .leg-move { border-top: 2px dashed #dc2626; height: 0; }
+  .snap-diagram-canvas { position: relative; width: 676px; max-width: 100%; margin: 0 auto; }
+  .snap-arrow-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
+  .snap-columns { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr 1fr; gap: 60px; align-items: start; }
+  .snap-col-title { font-size: 8.5pt; font-weight: 800; color: #1E3557; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; }
+  .snap-frame { border: 1px solid #94a3b8; border-radius: 6px; background: #ffffff; margin-bottom: 8px; overflow: hidden; }
+  .snap-frame-head { display: flex; justify-content: space-between; background: #e2e8f0; padding: 4px 8px; font-family: Consolas, monospace; font-weight: 700; font-size: 8.2pt; color: #0f172a; }
+  .snap-frame-meta { font-weight: 500; color: #475569; font-size: 7.4pt; }
+  .snap-stack-rows { display: flex; flex-direction: column; }
+  .snap-stack-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; align-items: center; padding: 6px 8px; border-top: 1px solid #e2e8f0; }
+  .snap-stack-row:first-child { border-top: none; }
+  .snap-stack-row.is-moved { opacity: 0.72; background: #fef2f2; }
+  .snap-var-name { font-family: Consolas, monospace; font-weight: 800; font-size: 8.5pt; color: #0f172a; }
+  .snap-stack-row.is-moved .snap-var-name { text-decoration: line-through; color: #b91c1c; }
+  .snap-addr { font-family: Consolas, monospace; font-size: 6.8pt; color: #64748b; margin-top: 2px; word-break: break-all; }
+  .snap-prim-box { background: #fffbeb; border: 1.5px solid #d97706; border-radius: 5px; padding: 4px 7px; }
+  .snap-box-type { font-family: Consolas, monospace; font-size: 6.8pt; color: #475569; }
+  .snap-prim-val { font-family: Consolas, monospace; font-size: 9pt; font-weight: 800; color: #0f172a; word-break: break-word; }
+  .snap-ptr-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: 5px; padding: 4px 7px; border: 1.5px solid #16a34a; background: #dcfce7; }
+  .snap-ptr-imm { border-color: #0284c7; background: #e0f2fe; }
+  .snap-ptr-mut { border-color: #9333ea; background: #f3e8ff; }
+  .snap-ptr-moved { border-color: #dc2626; border-style: dashed; background: #fee2e2; }
+  .snap-box-sub { font-family: Consolas, monospace; font-size: 6.8pt; color: #1e293b; word-break: break-all; }
+  .snap-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; border: 2px solid #0f172a; background: #15803d; display: inline-block; }
+  .snap-dot-imm, .snap-dot-borrowed { background: #0369a1; }
+  .snap-dot-mut, .snap-dot-borrowed_mut { background: #7e22ce; }
+  .snap-dot-move { background: #dc2626; }
+  .snap-heap-card { border: 1.5px solid #16a34a; border-radius: 6px; padding: 6px 8px; margin-bottom: 10px; background: #ffffff; }
+  .snap-heap-card.own-heap-borrowed { border-color: #0284c7; }
+  .snap-heap-card.own-heap-borrowed_mut { border-color: #9333ea; }
+  .snap-heap-head { display: flex; justify-content: space-between; align-items: center; font-size: 8pt; margin-bottom: 5px; font-family: Consolas, monospace; }
+  .snap-heap-owner { color: #475569; font-weight: 500; }
+  .snap-cell-strip { display: flex; flex-wrap: wrap; border: 1.5px solid #ca8a04; border-radius: 4px; overflow: hidden; background: #fef9c3; }
+  .snap-cell { min-width: 34px; padding: 3px 6px; border-right: 1px solid #eab308; text-align: center; font-family: Consolas, monospace; }
+  .snap-cell:last-child { border-right: none; }
+  .snap-cell-single { flex: 1; text-align: left; }
+  .snap-cell-idx { font-size: 6.4pt; color: #854d0e; text-align: left; }
+  .snap-cell-type { font-size: 6.5pt; color: #713f12; }
+  .snap-cell-val { font-size: 8.6pt; font-weight: 800; color: #0f172a; word-break: break-word; }
+  .snap-empty-cells { font-family: Consolas, monospace; font-size: 7.5pt; color: #64748b; padding: 5px 8px; background: #fefce8; border: 1px dashed #ca8a04; border-radius: 4px; }
+  .snap-heap-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 7pt; color: #475569; margin-top: 5px; font-family: Consolas, monospace; }
+
+  .own-badge { display: inline-block; padding: 1px 5px; border-radius: 999px; font-size: 6.4pt; font-weight: 800; text-transform: uppercase; }
+  .own-owned { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .own-borrowed { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+  .own-borrowed_mut { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+  .own-moved { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .ptr-list { margin: 4px 0 0; padding-left: 16px; font-size: 8pt; }
   .ptr-list li { margin-bottom: 3px; }
-  .ptr-tag { font-weight: 700; font-size: 7.5pt; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+  .ptr-tag { font-weight: 700; font-size: 7.2pt; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
   .ptr-heap { background: #dcfce7; color: #166534; }
   .ptr-immutable { background: #e0f2fe; color: #075985; }
   .ptr-mutable { background: #f3e8ff; color: #6b21a8; }
   .ptr-move { background: #fee2e2; color: #991b1b; }
   .muted { color: #64748b; font-style: italic; }
   .small { font-size: 8pt; }
-  .footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 7.5pt; color: #64748b; display: flex; justify-content: space-between; }
+  .footer { margin-top: 14px; padding-top: 7px; border-top: 1px solid #e2e8f0; font-size: 7.4pt; color: #64748b; display: flex; justify-content: space-between; }
 </style>
 </head>
 <body>
@@ -1123,18 +1379,20 @@ function exportExecutionSnapshotPDF() {
 </body>
 </html>`;
 
-    // Print via hidden iframe (never blocked by browser popup blockers; choose "Save as PDF")
+    // Print via off-screen full-width A4 iframe so Stack/Heap boxes lay out and SVG arrows draw cleanly
     const prevFrame = document.getElementById('aclSnapshotPrintFrame');
     if (prevFrame) prevFrame.remove();
 
     const iframe = document.createElement('iframe');
     iframe.id = 'aclSnapshotPrintFrame';
     iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
+    iframe.style.left = '-10000px';
+    iframe.style.top = '0';
+    iframe.style.width = '704px';
+    iframe.style.height = '1050px';
     iframe.style.border = '0';
+    iframe.style.opacity = '0';
+    iframe.style.pointerEvents = 'none';
     document.body.appendChild(iframe);
 
     const frameDoc = iframe.contentDocument || iframe.contentWindow.document;
@@ -1145,15 +1403,33 @@ function exportExecutionSnapshotPDF() {
     const prevTitle = document.title;
     document.title = safeFileTitle;
 
+    // Redraw arrows if browser reflows during print preview (e.g., portrait <-> landscape)
+    if (iframe.contentWindow) {
+        iframe.contentWindow.addEventListener('beforeprint', () => {
+            try {
+                drawSnapshotArrows(frameDoc, currentMemoryTrace);
+            } catch (_e) {}
+        });
+    }
+
+    // Wait for layout to settle, draw crisp SVG arrows inside the iframe, then open print dialog
     setTimeout(() => {
         try {
-            iframe.contentWindow.focus();
-            iframe.contentWindow.print();
-        } finally {
+            drawSnapshotArrows(frameDoc, currentMemoryTrace);
             setTimeout(() => {
-                document.title = prevTitle;
-                iframe.remove();
-            }, 1500);
+                try {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                } finally {
+                    setTimeout(() => {
+                        document.title = prevTitle;
+                        iframe.remove();
+                    }, 1500);
+                }
+            }, 80);
+        } catch (_e) {
+            document.title = prevTitle;
+            iframe.remove();
         }
     }, 150);
 }

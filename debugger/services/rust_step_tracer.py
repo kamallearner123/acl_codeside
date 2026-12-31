@@ -101,16 +101,25 @@ def format_addr(val_int):
         return ""
 
 
-def extract_raw_ptr(raw_val):
-    # Dig through Rust Unique/NonNull/RawVec wrappers to extract a heap pointer.
+def extract_raw_ptr_and_elem_size(raw_val):
+    # Dig through Rust Unique/NonNull/RawVec wrappers to extract (addr_str, raw_addr_int, elem_size, ptr_val).
     cur = raw_val
     for _ in range(8):
         try:
-            code = cur.type.strip_typedefs().code
-            if code in (gdb.TYPE_CODE_PTR, gdb.TYPE_CODE_INT):
+            t = cur.type.strip_typedefs()
+            code = t.code
+            if code == gdb.TYPE_CODE_PTR:
                 addr = int(cur)
-                return format_addr(addr) if addr else ""
-            fields = [f.name for f in cur.type.strip_typedefs().fields() if f.name]
+                elem_size = 0
+                try:
+                    elem_size = int(t.target().sizeof)
+                except Exception:
+                    elem_size = 0
+                return (format_addr(addr) if addr else "", addr, elem_size, cur)
+            if code == gdb.TYPE_CODE_INT:
+                addr = int(cur)
+                return (format_addr(addr) if addr else "", addr, 0, None)
+            fields = [f.name for f in t.fields() if f.name]
             chosen = None
             for cand in ("vec", "buf", "inner", "ptr", "pointer", "data_ptr"):
                 if cand in fields:
@@ -124,7 +133,28 @@ def extract_raw_ptr(raw_val):
                 break
         except Exception:
             break
-    return ""
+    return ("", 0, 0, None)
+
+
+def extract_raw_ptr(raw_val):
+    ptr_str, _, _, _ = extract_raw_ptr_and_elem_size(raw_val)
+    return ptr_str
+
+
+def format_vec_value(raw_val, pretty_val, length, ptr_val):
+    if pretty_val.startswith("Vec("):
+        return pretty_val
+    if length <= 0:
+        return "Vec(size=0)"
+    if ptr_val is not None:
+        try:
+            limit = min(length, 32)
+            elems = [str((ptr_val + i).dereference()) for i in range(limit)]
+            suffix = ", ..." if length > limit else ""
+            return f"Vec(size={length}) = {{{', '.join(elems)}{suffix}}}"
+        except Exception:
+            pass
+    return pretty_val
 
 
 def extract_heap_meta(raw_val, simple_type, pretty_val):
@@ -134,37 +164,47 @@ def extract_heap_meta(raw_val, simple_type, pretty_val):
         if simple_type == "String":
             vec_val = raw_val["vec"]
             length = int(vec_val["len"])
-            ptr = extract_raw_ptr(vec_val)
+            ptr, _, _, _ = extract_raw_ptr_and_elem_size(vec_val)
             cap = None
             try:
                 cap_field = vec_val["buf"]["inner"]["cap"]
                 cap = int(cap_field["__0"]) if "__0" in [f.name for f in cap_field.type.fields()] else int(cap_field)
             except Exception:
                 cap = None
-            if length > 0 or (ptr and ptr not in ("0x0", "0x1")):
-                heap_info = {
-                    "ptr": ptr or "heap",
-                    "len": length,
-                    "cap": cap,
-                    "size": max(length, cap or length),
-                    "value": pretty_val,
-                    "kind": "String buffer",
-                }
+            if length == 0 and (cap is None or cap == 0):
+                ptr_display = "unallocated (cap: 0)"
+            else:
+                ptr_display = ptr or "heap"
+            heap_info = {
+                "ptr": ptr_display,
+                "len": length,
+                "cap": cap,
+                "size": max(length, cap or length),
+                "value": pretty_val,
+                "kind": "String buffer",
+            }
         elif simple_type.startswith("Vec<"):
             length = int(raw_val["len"])
-            ptr = extract_raw_ptr(raw_val)
+            ptr, _, elem_size, ptr_val = extract_raw_ptr_and_elem_size(raw_val)
             cap = None
             try:
                 cap_field = raw_val["buf"]["inner"]["cap"]
                 cap = int(cap_field["__0"]) if "__0" in [f.name for f in cap_field.type.fields()] else int(cap_field)
             except Exception:
                 cap = None
+            if elem_size <= 0:
+                elem_size = 4
+            vec_val_str = format_vec_value(raw_val, pretty_val, length, ptr_val)
+            if length == 0 and (cap is None or cap == 0):
+                ptr_display = "unallocated (cap: 0)"
+            else:
+                ptr_display = ptr or "heap"
             heap_info = {
-                "ptr": ptr or "heap",
+                "ptr": ptr_display,
                 "len": length,
                 "cap": cap,
-                "size": max(length * 4, 0),
-                "value": pretty_val,
+                "size": max(length * elem_size, 0),
+                "value": vec_val_str,
                 "kind": simple_type,
             }
         elif simple_type.startswith("Box<") or raw_val.type.name and "alloc::boxed::Box" in str(raw_val.type):
@@ -217,13 +257,85 @@ def collect_stack():
     return frames
 
 
+def _inspect_value(name, sym_type, val, decl_line, is_argument):
+    val_str = str(val)
+    if len(val_str) > 200:
+        val_str = val_str[:197] + "..."
+    raw_type = str(sym_type)
+    simple_type = simplify_type(raw_type)
+
+    stack_addr = ""
+    stack_addr_int = 0
+    try:
+        if val.address is not None:
+            stack_addr_int = int(val.address)
+            stack_addr = format_addr(stack_addr_int)
+    except Exception:
+        pass
+
+    byte_size = 0
+    try:
+        byte_size = int(sym_type.sizeof)
+    except Exception:
+        pass
+
+    # Detect pointer / reference target address for borrows
+    ref_target_addr = ""
+    deref_str = ""
+    is_ref = simple_type.startswith("&") or simple_type.startswith("*const ") or simple_type.startswith("*mut ")
+    if is_ref:
+        try:
+            # Regular pointer or fat pointer (&str / &[T])
+            if val.type.strip_typedefs().code == gdb.TYPE_CODE_PTR:
+                ref_target_addr = format_addr(int(val))
+                try:
+                    deref_str = str(val.dereference())
+                    if len(deref_str) > 120:
+                        deref_str = deref_str[:117] + "..."
+                except Exception:
+                    pass
+            else:
+                ref_target_addr = extract_raw_ptr(val)
+        except Exception:
+            pass
+
+    heap_info = None
+    if not is_ref:
+        heap_info = extract_heap_meta(val, simple_type, val_str)
+        if heap_info and simple_type.startswith("Vec<") and heap_info.get("value"):
+            val_str = heap_info["value"]
+
+    entry = {
+        "name": name,
+        "type": simple_type,
+        "value": val_str,
+        "deref": deref_str,
+        "stack_addr": stack_addr,
+        "size": byte_size,
+        "decl_line": decl_line,
+        "is_argument": bool(is_argument),
+        "is_ref": is_ref,
+        "ref_target_addr": ref_target_addr,
+        "heap": heap_info,
+    }
+    handle = {
+        "name": name,
+        "type": sym_type,
+        "addr": stack_addr_int,
+        "decl_line": decl_line,
+        "is_argument": bool(is_argument),
+    } if stack_addr_int else None
+    return entry, handle
+
+
 def collect_locals(frame, current_line):
     seen = {}
+    handles = {}
     order = []
     try:
         block = frame.block()
     except Exception:
-        return []
+        return [], []
 
     while block is not None and not block.is_global and not block.is_static:
         for sym in block:
@@ -238,62 +350,10 @@ def collect_locals(frame, current_line):
                 val = sym.value(frame)
                 if val.is_optimized_out:
                     continue
-                val_str = str(val)
-                if len(val_str) > 200:
-                    val_str = val_str[:197] + "..."
-                raw_type = str(sym.type)
-                simple_type = simplify_type(raw_type)
-
-                stack_addr = ""
-                try:
-                    if val.address is not None:
-                        stack_addr = format_addr(int(val.address))
-                except Exception:
-                    pass
-
-                byte_size = 0
-                try:
-                    byte_size = int(sym.type.sizeof)
-                except Exception:
-                    pass
-
-                # Detect pointer / reference target address for borrows
-                ref_target_addr = ""
-                deref_str = ""
-                is_ref = simple_type.startswith("&") or simple_type.startswith("*const ") or simple_type.startswith("*mut ")
-                if is_ref:
-                    try:
-                        # Regular pointer or fat pointer (&str / &[T])
-                        if val.type.strip_typedefs().code == gdb.TYPE_CODE_PTR:
-                            ref_target_addr = format_addr(int(val))
-                            try:
-                                deref_str = str(val.dereference())
-                                if len(deref_str) > 120:
-                                    deref_str = deref_str[:117] + "..."
-                            except Exception:
-                                pass
-                        else:
-                            ref_target_addr = extract_raw_ptr(val)
-                    except Exception:
-                        pass
-
-                heap_info = None
-                if not is_ref:
-                    heap_info = extract_heap_meta(val, simple_type, val_str)
-
-                seen[name] = {
-                    "name": name,
-                    "type": simple_type,
-                    "value": val_str,
-                    "deref": deref_str,
-                    "stack_addr": stack_addr,
-                    "size": byte_size,
-                    "decl_line": sym.line or 0,
-                    "is_argument": bool(sym.is_argument),
-                    "is_ref": is_ref,
-                    "ref_target_addr": ref_target_addr,
-                    "heap": heap_info,
-                }
+                entry, handle = _inspect_value(name, sym.type, val, sym.line or 0, sym.is_argument)
+                seen[name] = entry
+                if handle is not None:
+                    handles[name] = handle
                 order.append(name)
             except Exception:
                 continue
@@ -301,7 +361,22 @@ def collect_locals(frame, current_line):
             break
         block = block.superblock
 
-    return [seen[n] for n in reversed(order)]
+    ordered_names = list(reversed(order))
+    return [seen[n] for n in ordered_names], [handles[n] for n in ordered_names if n in handles]
+
+
+def reread_handles(handles):
+    # Re-read still-live stack memory slots on a closing '}' line before drop_glue runs.
+    result = []
+    for h in handles:
+        try:
+            ptr = gdb.Value(h["addr"]).cast(h["type"].pointer())
+            val = ptr.dereference()
+            entry, _ = _inspect_value(h["name"], h["type"], val, h["decl_line"], h["is_argument"])
+            result.append(entry)
+        except Exception:
+            continue
+    return result
 
 
 def infer_alive():
@@ -312,8 +387,11 @@ def infer_alive():
         return False
 
 
+source_lines_gdb = read_file_safe(TARGET_FILE).splitlines()
 steps = []
 truncated = False
+last_handles_by_func = {}
+last_post_by_func = {}
 
 try:
     gdb.execute("b main::main", to_string=True)
@@ -339,11 +417,44 @@ try:
         sal = frame.find_sal()
         line = sal.line if sal else 0
         func_name = clean_func_name(frame.name())
-        locals_list = collect_locals(frame, line)
+        locals_list, handles_list = collect_locals(frame, line)
         stack_list = collect_stack()
         stdout_now = read_file_safe(STDOUT_FILE)
 
         if line > 0:
+            line_text = source_lines_gdb[line - 1].strip() if 1 <= line <= len(source_lines_gdb) else ""
+            same_as_last = bool(
+                steps
+                and steps[-1]["line"] == line
+                and steps[-1]["function"] == func_name
+            )
+
+            if locals_list:
+                last_handles_by_func[func_name] = handles_list
+
+            # On a closing '}' line, Rust DWARF often ends the inner lexical block just
+            # before drop_glue executes. Re-read the still-valid stack slots so the final
+            # mutation (e.g. v.push(...) or v[i] = ...) is visible before drop!
+            if not same_as_last and line_text == "}":
+                prev_post = last_post_by_func.get(func_name) or []
+                if len(prev_post) > len(locals_list):
+                    prev_handles = last_handles_by_func.get(func_name) or []
+                    reread_map = {}
+                    if prev_handles:
+                        for item in reread_handles(prev_handles):
+                            reread_map[item["name"]] = item
+                    curr_map = {item["name"]: item for item in locals_list}
+                    merged = []
+                    for p in prev_post:
+                        pname = p["name"]
+                        if pname in curr_map:
+                            merged.append(curr_map[pname])
+                        elif pname in reread_map:
+                            merged.append(reread_map[pname])
+                        else:
+                            merged.append(p)
+                    locals_list = merged
+
             entry = {
                 "line": line,
                 "function": func_name,
@@ -351,13 +462,16 @@ try:
                 "stack": stack_list,
                 "stdout": stdout_now,
             }
-            if steps and (
-                steps[-1]["line"] == entry["line"]
-                and steps[-1]["function"] == entry["function"]
-            ):
-                steps[-1] = entry
+
+            if same_as_last:
+                # Keep the pre-line snapshot in steps[-1] so stepping past line N
+                # cleanly shows the state change caused by line N on the next step.
+                if locals_list:
+                    last_post_by_func[func_name] = locals_list
             else:
                 steps.append(entry)
+                if locals_list:
+                    last_post_by_func[func_name] = locals_list
                 if len(steps) >= MAX_STEPS:
                     truncated = True
                     break
@@ -520,11 +634,11 @@ def _build_memory_snapshot(
     # Map stack addresses -> variable names for GDB pointer resolution
     addr_to_var: Dict[str, str] = {}
     name_to_local: Dict[str, Dict[str, Any]] = {}
-    known_heap_ptrs: Set[str] = set()
+    known_box_ptrs: Set[str] = set()
     for hist in known_var_history.values():
         h = hist.get("heap")
-        if h and h.get("ptr"):
-            known_heap_ptrs.add(h["ptr"])
+        if h and h.get("ptr") and str(hist.get("type", "")).startswith("Box<"):
+            known_box_ptrs.add(h["ptr"])
 
     for loc in locals_list:
         name = loc["name"]
@@ -540,14 +654,15 @@ def _build_memory_snapshot(
         t = loc.get("type", "")
         decl = decls.get(name, {})
         ref_addr = loc.get("ref_target_addr", "")
-        points_to_known_heap = bool(ref_addr) and (ref_addr in known_heap_ptrs)
+        points_to_known_box = bool(ref_addr) and (ref_addr in known_box_ptrs)
         looks_like_heap_box = (
             decl.get("is_box")
             or t.startswith("Box<")
             or (
-                (t.startswith("*mut ") or t.startswith("*const "))
+                not loc.get("is_argument")
+                and (t.startswith("*mut ") or t.startswith("*const "))
                 and name not in borrow_map
-                and (points_to_known_heap or (ref_addr and ref_addr not in addr_to_var and not decl.get("type", "").startswith("&")))
+                and points_to_known_box
             )
         )
         if looks_like_heap_box:
@@ -564,7 +679,7 @@ def _build_memory_snapshot(
                     "kind": loc["type"],
                 }
             if loc.get("heap") and loc["heap"].get("ptr"):
-                known_heap_ptrs.add(loc["heap"]["ptr"])
+                known_box_ptrs.add(loc["heap"]["ptr"])
             if loc.get("deref"):
                 loc["value"] = loc["deref"]
             loc["is_box_normalized"] = True
@@ -915,12 +1030,14 @@ class RustStepTracer:
             )
 
             curr_locals = []
-            curr_map: Dict[str, str] = {}
+            curr_map: Dict[str, Any] = {}
             for loc in st.get("locals", []):
                 name = loc.get("name", "")
                 val = loc.get("value", "")
-                curr_map[name] = val
-                changed = (name not in prev_locals_map) or (prev_locals_map[name] != val)
+                h = loc.get("heap") or {}
+                sig = (val, h.get("ptr"), h.get("len"), h.get("cap"), h.get("value"))
+                curr_map[name] = sig
+                changed = (name not in prev_locals_map) or (prev_locals_map[name] != sig)
                 enriched = dict(loc)
                 enriched["changed"] = changed
                 curr_locals.append(enriched)
@@ -1047,11 +1164,211 @@ class RustStepTracer:
                 "truncated": False,
             }
 
-    def _build_static_locals_up_to_line(self, source_meta: Dict[str, Any], line_no: int) -> List[Dict[str, Any]]:
-        """Fallback static local variable extraction when GDB is unavailable."""
-        locals_list = []
+    @staticmethod
+    def _split_top_level_args(text: str) -> List[str]:
+        parts: List[str] = []
+        buf: List[str] = []
+        depth = 0
+        in_str = False
+        esc = False
+        for ch in text:
+            if esc:
+                buf.append(ch)
+                esc = False
+                continue
+            if ch == "\\" and in_str:
+                buf.append(ch)
+                esc = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                buf.append(ch)
+                continue
+            if not in_str:
+                if ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    depth = max(0, depth - 1)
+                elif ch == "," and depth == 0:
+                    item = "".join(buf).strip()
+                    if item:
+                        parts.append(item)
+                    buf = []
+                    continue
+            buf.append(ch)
+        last = "".join(buf).strip()
+        if last:
+            parts.append(last)
+        return parts
+
+    def _build_static_locals_up_to_line(
+        self,
+        source_meta: Dict[str, Any],
+        line_no: int,
+        source_lines: Optional[List[str]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Fallback static local variable extraction + heap collection mutation tracker when GDB is unavailable."""
         borrow_map = source_meta["borrow_map"]
-        for name, info in source_meta["decls"].items():
+        # Track simulated Vec elements, String text, and Box values up to line_no
+        vec_state: Dict[str, Dict[str, Any]] = {}
+        str_state: Dict[str, str] = {}
+        prim_state: Dict[str, str] = {}
+        decls = source_meta["decls"]
+
+        def _grow_cap(cur_cap: int, need: int) -> int:
+            if need <= cur_cap:
+                return cur_cap
+            cap = cur_cap if cur_cap > 0 else 4
+            while cap < need:
+                cap *= 2
+            return cap
+
+        def _clean_elem(raw: str) -> str:
+            s = raw.strip()
+            m_sf = re.match(r'^String::from\((.+)\)$', s)
+            if m_sf:
+                return m_sf.group(1).strip()
+            m_ts = re.match(r'^(.+?)\.(?:to_string|to_owned)\(\)$', s)
+            if m_ts:
+                return m_ts.group(1).strip()
+            return s
+
+        for name, info in decls.items():
+            if info["line"] >= line_no:
+                continue
+            expr = info["expr"].strip()
+            if "Vec::new()" in expr:
+                vec_state[name] = {"items": [], "cap": 0}
+            elif "Vec::with_capacity(" in expr:
+                m_cap = re.search(r'Vec::with_capacity\s*\(\s*(\d+)\s*\)', expr)
+                c = int(m_cap.group(1)) if m_cap else 0
+                vec_state[name] = {"items": [], "cap": c}
+            elif re.match(r'^vec!\s*\[(.*)\]$', expr):
+                body = re.match(r'^vec!\s*\[(.*)\]$', expr).group(1).strip()
+                if ";" in body and "," not in body:
+                    val_part, cnt_part = body.split(";", 1)
+                    try:
+                        cnt = min(int(cnt_part.strip()), 32)
+                    except ValueError:
+                        cnt = 1
+                    items = [_clean_elem(val_part)] * max(cnt, 0)
+                else:
+                    items = [_clean_elem(x) for x in self._split_top_level_args(body)] if body else []
+                vec_state[name] = {"items": items, "cap": len(items)}
+            elif "String::new()" in expr:
+                str_state[name] = ""
+            elif "String::from(" in expr:
+                m_s = re.search(r'String::from\s*\(\s*"((?:\\.|[^"\\])*)"\s*\)', expr)
+                if m_s:
+                    str_state[name] = m_s.group(1)
+            elif re.match(r'^"((?:\\.|[^"\\])*)"\.(?:to_string|to_owned)\(\)$', expr):
+                m_s = re.match(r'^"((?:\\.|[^"\\])*)"\.(?:to_string|to_owned)\(\)$', expr)
+                if m_s:
+                    str_state[name] = m_s.group(1)
+            else:
+                prim_state[name] = expr
+
+        # Replay mutations on executed lines 1 .. line_no - 1
+        if source_lines:
+            def _resolve_target(var: str) -> str:
+                if var in borrow_map and borrow_map[var]["kind"] == "borrowed_mut":
+                    return borrow_map[var]["target"]
+                return var
+
+            for ln_idx in range(1, min(line_no, len(source_lines) + 1)):
+                code_ln = re.sub(r'//.*$', '', source_lines[ln_idx - 1]).strip()
+                if not code_ln or code_ln.startswith("let "):
+                    continue
+
+                # v.push(expr);
+                m_push = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\.push\s*\((.+)\)\s*;?$', code_ln)
+                if m_push:
+                    tgt = _resolve_target(m_push.group(1))
+                    arg = _clean_elem(m_push.group(2))
+                    if tgt in vec_state:
+                        vec_state[tgt]["items"].append(arg)
+                        vec_state[tgt]["cap"] = _grow_cap(vec_state[tgt]["cap"], len(vec_state[tgt]["items"]))
+                    elif tgt in str_state:
+                        ch = arg.strip("'\"")
+                        str_state[tgt] += ch
+                    continue
+
+                # s.push_str("...");
+                m_ps = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\.push_str\s*\(\s*"((?:\\.|[^"\\])*)"\s*\)\s*;?$', code_ln)
+                if m_ps:
+                    tgt = _resolve_target(m_ps.group(1))
+                    if tgt in str_state:
+                        str_state[tgt] += m_ps.group(2)
+                    continue
+
+                # v.pop();
+                m_pop = re.match(r'^(?:let\s+[^=]+=\s*)?([A-Za-z_][A-Za-z0-9_]*)\.pop\s*\(\s*\)\s*;?$', code_ln)
+                if m_pop:
+                    tgt = _resolve_target(m_pop.group(1))
+                    if tgt in vec_state and vec_state[tgt]["items"]:
+                        vec_state[tgt]["items"].pop()
+                    elif tgt in str_state and str_state[tgt]:
+                        str_state[tgt] = str_state[tgt][:-1]
+                    continue
+
+                # v[idx] = val;
+                m_idx = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\s*\[\s*(\d+)\s*\]\s*=\s*(.+?)\s*;?$', code_ln)
+                if m_idx:
+                    tgt = _resolve_target(m_idx.group(1))
+                    idx_i = int(m_idx.group(2))
+                    val_s = _clean_elem(m_idx.group(3))
+                    if tgt in vec_state and 0 <= idx_i < len(vec_state[tgt]["items"]):
+                        vec_state[tgt]["items"][idx_i] = val_s
+                    continue
+
+                # v.insert(idx, val);
+                m_ins = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\.insert\s*\(\s*(\d+)\s*,\s*(.+)\)\s*;?$', code_ln)
+                if m_ins:
+                    tgt = _resolve_target(m_ins.group(1))
+                    idx_i = int(m_ins.group(2))
+                    val_s = _clean_elem(m_ins.group(3))
+                    if tgt in vec_state:
+                        idx_clamped = max(0, min(idx_i, len(vec_state[tgt]["items"])))
+                        vec_state[tgt]["items"].insert(idx_clamped, val_s)
+                        vec_state[tgt]["cap"] = _grow_cap(vec_state[tgt]["cap"], len(vec_state[tgt]["items"]))
+                    continue
+
+                # v.remove(idx);
+                m_rem = re.match(r'^(?:let\s+[^=]+=\s*)?([A-Za-z_][A-Za-z0-9_]*)\.remove\s*\(\s*(\d+)\s*\)\s*;?$', code_ln)
+                if m_rem:
+                    tgt = _resolve_target(m_rem.group(1))
+                    idx_i = int(m_rem.group(2))
+                    if tgt in vec_state and 0 <= idx_i < len(vec_state[tgt]["items"]):
+                        vec_state[tgt]["items"].pop(idx_i)
+                    continue
+
+                # v.clear(); / v.reverse(); / v.truncate(n);
+                m_clr = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\.clear\s*\(\s*\)\s*;?$', code_ln)
+                if m_clr:
+                    tgt = _resolve_target(m_clr.group(1))
+                    if tgt in vec_state:
+                        vec_state[tgt]["items"].clear()
+                    elif tgt in str_state:
+                        str_state[tgt] = ""
+                    continue
+
+                m_rev = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\.reverse\s*\(\s*\)\s*;?$', code_ln)
+                if m_rev:
+                    tgt = _resolve_target(m_rev.group(1))
+                    if tgt in vec_state:
+                        vec_state[tgt]["items"].reverse()
+                    continue
+
+                m_trunc = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\.truncate\s*\(\s*(\d+)\s*\)\s*;?$', code_ln)
+                if m_trunc:
+                    tgt = _resolve_target(m_trunc.group(1))
+                    n = int(m_trunc.group(2))
+                    if tgt in vec_state:
+                        vec_state[tgt]["items"] = vec_state[tgt]["items"][:n]
+                    continue
+
+        locals_list = []
+        for name, info in decls.items():
             if info["line"] >= line_no:
                 continue
             expr = info["expr"]
@@ -1059,7 +1376,7 @@ class RustStepTracer:
             if not inferred_type:
                 if name in borrow_map:
                     inferred_type = "&mut _" if borrow_map[name]["kind"] == "borrowed_mut" else "&_"
-                elif "String::" in expr or ".to_string()" in expr:
+                elif "String::" in expr or ".to_string()" in expr or ".to_owned()" in expr:
                     inferred_type = "String"
                 elif "Vec::" in expr or "vec!" in expr:
                     inferred_type = "Vec<_>"
@@ -1067,20 +1384,51 @@ class RustStepTracer:
                     inferred_type = "Box<_>"
                 else:
                     inferred_type = "value"
+
+            display_val = prim_state.get(name, expr)
             heap = None
-            if info["is_heap"]:
+            if name in vec_state:
+                items = vec_state[name]["items"]
+                cap = vec_state[name]["cap"]
+                v_len = len(items)
+                display_val = (
+                    f"Vec(size={v_len}) = {{{', '.join(items)}}}"
+                    if v_len > 0
+                    else "Vec(size=0)"
+                )
+                heap = {
+                    "ptr": f"heap:{name}" if (v_len > 0 or cap > 0) else "unallocated (cap: 0)",
+                    "len": v_len,
+                    "cap": cap,
+                    "size": v_len * 4,
+                    "value": display_val,
+                    "kind": inferred_type,
+                }
+            elif name in str_state:
+                s_val = str_state[name]
+                display_val = f'"{s_val}"'
+                heap = {
+                    "ptr": f"heap:{name}" if s_val else "unallocated (cap: 0)",
+                    "len": len(s_val),
+                    "cap": len(s_val),
+                    "size": len(s_val),
+                    "value": display_val,
+                    "kind": "String buffer",
+                }
+            elif info["is_heap"]:
                 heap = {
                     "ptr": f"heap:{name}",
                     "len": None,
                     "cap": None,
                     "size": 24,
-                    "value": expr,
+                    "value": display_val,
                     "kind": inferred_type,
                 }
+
             locals_list.append({
                 "name": name,
                 "type": inferred_type,
-                "value": expr,
+                "value": display_val,
                 "stack_addr": f"stack:{name}",
                 "size": 24 if info["is_heap"] else 8,
                 "is_ref": name in borrow_map,
@@ -1099,7 +1447,7 @@ class RustStepTracer:
 
         fn_pattern = re.compile(r'^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\b')
         stmt_start = re.compile(
-            r'^\s*(?:let\b|println!\s*\(|eprintln!\s*\(|print!\s*\(|for\b|while\b|loop\b|if\b|return\b|[A-Za-z_][A-Za-z0-9_.:]*\s*(?:=|\+=|-=|\*=|/=|\.))'
+            r'^\s*(?:let\b|println!\s*\(|eprintln!\s*\(|print!\s*\(|for\b|while\b|loop\b|if\b|return\b|\*?[A-Za-z_][A-Za-z0-9_.:]*(?:\s*\[[^\]]+\])*\s*(?:=|\+=|-=|\*=|/=|\.))'
         )
         skip_start = re.compile(r'^\s*(?://|/\*|\*|#|}|else\b|\)|\]|where\b|match\b|struct\b|enum\b|impl\b|trait\b|use\b|mod\b|const\b|static\b|type\b)')
 
@@ -1189,7 +1537,7 @@ class RustStepTracer:
                     raw_steps.append({
                         "line": current_line,
                         "function": "main",
-                        "locals": self._build_static_locals_up_to_line(source_meta, current_line + 1),
+                        "locals": self._build_static_locals_up_to_line(source_meta, current_line, source_lines),
                         "stack": [{"name": "main", "line": current_line}],
                         "stdout": "\n".join(acc_stdout) + ("\n" if acc_stdout else ""),
                     })
@@ -1204,8 +1552,21 @@ class RustStepTracer:
             raw_steps.append({
                 "line": current_line,
                 "function": "main",
-                "locals": self._build_static_locals_up_to_line(source_meta, current_line + 1),
+                "locals": self._build_static_locals_up_to_line(source_meta, current_line, source_lines),
                 "stack": [{"name": "main", "line": current_line}],
+                "stdout": "\n".join(acc_stdout) + ("\n" if acc_stdout else ""),
+            })
+            # Append final post-execution snapshot so mutations on the last statement are visible
+            closing_line = len(source_lines)
+            for i in range(len(source_lines), 0, -1):
+                if source_lines[i - 1].strip() == "}":
+                    closing_line = i
+                    break
+            raw_steps.append({
+                "line": closing_line,
+                "function": "main",
+                "locals": self._build_static_locals_up_to_line(source_meta, closing_line + 1, source_lines),
+                "stack": [{"name": "main", "line": closing_line}],
                 "stdout": "\n".join(acc_stdout) + ("\n" if acc_stdout else ""),
                 "finished": True,
             })

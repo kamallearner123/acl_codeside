@@ -31,6 +31,8 @@ class RustStepDebuggerAndMemoryTests(TestCase):
         self.assertContains(response, 'id="copyCodeBtn"')
         self.assertContains(response, 'id="snapshotPdfBtn"')
         self.assertContains(response, 'exportExecutionSnapshotPDF')
+        self.assertContains(response, 'drawSnapshotArrows')
+        self.assertContains(response, 'snap-arrow-svg')
         self.assertContains(response, 'TCP Echo Server & Client (Localhost)')
         self.assertContains(response, 'UDP Datagram Socket Send & Receive')
         self.assertContains(response, 'id="feedbackBtn"')
@@ -244,3 +246,73 @@ class RustStepDebuggerAndMemoryTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_vec_mutations_reflect_at_every_step_in_heap_memory(self):
+        from .services.rust_step_tracer import RustStepTracer
+
+        code = """fn main() {
+    let mut v = Vec::new();
+    v.push(10);
+    v.push(20);
+    v[1] = 99;
+    v.pop();
+    println!("{:?}", v);
+}
+"""
+        response = self.client.post(
+            reverse('debugger:step_execute_code'),
+            data=json.dumps({'code': code}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+
+        vec_values = []
+        for st in data['steps']:
+            for h in st.get('memory', {}).get('heap', []):
+                if h.get('owner') == 'v':
+                    vec_values.append(h.get('value'))
+        # Every single mutation must appear cleanly in order on the heap
+        self.assertIn('Vec(size=0)', vec_values)
+        self.assertIn('Vec(size=1) = {10}', vec_values)
+        self.assertIn('Vec(size=2) = {10, 20}', vec_values)
+        self.assertIn('Vec(size=2) = {10, 99}', vec_values)
+        self.assertIn('Vec(size=1) = {10}', vec_values[vec_values.index('Vec(size=2) = {10, 99}'):])
+
+        # Verify instrumentation fallback mode (used on servers without GDB) also tracks Vec mutations
+        inst = RustStepTracer()._trace_with_instrumentation(code)
+        self.assertTrue(inst['success'])
+        inst_vals = [
+            h.get('value')
+            for st in inst['steps']
+            for h in st.get('memory', {}).get('heap', [])
+            if h.get('owner') == 'v'
+        ]
+        self.assertIn('Vec(size=0)', inst_vals)
+        self.assertIn('Vec(size=1) = {10}', inst_vals)
+        self.assertIn('Vec(size=2) = {10, 20}', inst_vals)
+        self.assertIn('Vec(size=2) = {10, 99}', inst_vals)
+
+    def test_vec_last_line_mutation_visible_before_exit(self):
+        code = """fn main() {
+    let mut v = vec![1, 2, 3];
+    v.push(4);
+}
+"""
+        response = self.client.post(
+            reverse('debugger:step_execute_code'),
+            data=json.dumps({'code': code}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+        vec_values = [
+            h.get('value')
+            for st in data['steps']
+            for h in st.get('memory', {}).get('heap', [])
+            if h.get('owner') == 'v'
+        ]
+        self.assertIn('Vec(size=3) = {1, 2, 3}', vec_values)
+        self.assertIn('Vec(size=4) = {1, 2, 3, 4}', vec_values)

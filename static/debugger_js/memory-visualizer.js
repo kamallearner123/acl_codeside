@@ -225,6 +225,60 @@ class MemoryVisualizer {
         }
     }
 
+    // Split comma-separated elements while respecting quotes and nested (), [], {}
+    splitCollectionItems(body) {
+        const items = [];
+        let buf = '';
+        let depth = 0;
+        let inQuote = false;
+        let quoteChar = '';
+        let escaped = false;
+        for (let i = 0; i < body.length; i++) {
+            const ch = body[i];
+            if (escaped) {
+                buf += ch;
+                escaped = false;
+                continue;
+            }
+            if (inQuote && ch === '\\') {
+                buf += ch;
+                escaped = true;
+                continue;
+            }
+            if (inQuote) {
+                buf += ch;
+                if (ch === quoteChar) inQuote = false;
+                continue;
+            }
+            if (ch === '"' || ch === "'") {
+                inQuote = true;
+                quoteChar = ch;
+                buf += ch;
+                continue;
+            }
+            if (ch === '(' || ch === '[' || ch === '{') {
+                depth += 1;
+                buf += ch;
+                continue;
+            }
+            if (ch === ')' || ch === ']' || ch === '}') {
+                depth = Math.max(0, depth - 1);
+                buf += ch;
+                continue;
+            }
+            if (ch === ',' && depth === 0) {
+                const trimmed = buf.trim();
+                if (trimmed.length > 0) items.push(trimmed);
+                buf = '';
+                continue;
+            }
+            buf += ch;
+        }
+        const last = buf.trim();
+        if (last.length > 0) items.push(last);
+        return items;
+    }
+
     // Parse Vec, String, or Array values into individual Python Tutor-style cells
     parseCollectionCells(kind, valueStr) {
         const val = (valueStr || '').trim();
@@ -244,13 +298,18 @@ class MemoryVisualizer {
             };
         }
 
+        // Empty Vec from GDB: "Vec(size=0)" (no "= {}")
+        if (/^Vec\(size=0\)$/.test(val)) {
+            return { elemType: this.extractInnerType(k), cells: [], truncated: false, totalCount: 0 };
+        }
+
         // Vec(size=4) = {1, 2, 3, 4} or [1, 2, 3, 4]
-        const vecMatch = val.match(/^Vec\(size=\d+\)\s*=\s*\{(.*)\}$/);
-        const arrMatch = !vecMatch ? val.match(/^[\[{](.*)[\]}]$/) : null;
+        const vecMatch = val.match(/^Vec\(size=\d+\)\s*=\s*\{([\s\S]*)\}$/);
+        const arrMatch = !vecMatch ? val.match(/^[\[{]([\s\S]*)[\]}]$/) : null;
         if (vecMatch || (arrMatch && (k.startsWith('Vec<') || k.startsWith('[')))) {
             const body = (vecMatch ? vecMatch[1] : arrMatch[1]).trim();
-            if (!body) return { elemType: this.extractInnerType(k), cells: [], truncated: false };
-            const items = body.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
+            if (!body) return { elemType: this.extractInnerType(k), cells: [], truncated: false, totalCount: 0 };
+            const items = this.splitCollectionItems(body);
             const maxCells = 12;
             return {
                 elemType: this.extractInnerType(k),
