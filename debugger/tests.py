@@ -1,6 +1,9 @@
+import datetime
 import json
+from unittest.mock import patch
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 
 class RustStepDebuggerAndMemoryTests(TestCase):
@@ -20,6 +23,11 @@ class RustStepDebuggerAndMemoryTests(TestCase):
         self.assertContains(response, 'id="verticalResizer"')
         self.assertContains(response, 'id="horizontalResizer"')
         self.assertContains(response, 'setupResizablePanes')
+        self.assertContains(response, 'id="themeSelect"')
+        self.assertContains(response, 'id="exampleExplanationBanner"')
+        self.assertContains(response, 'id="exampleSearch"')
+        self.assertContains(response, 'Box Ownership Transfer (Heap Preserved)')
+        self.assertNotContains(response, "exampleBtn.addEventListener('click', showExampleMenu)")
 
     def test_step_endpoint_traces_owned_borrowed_borrowed_mut_moved_stack_and_heap(self):
         code = """fn main() {
@@ -101,3 +109,52 @@ class RustStepDebuggerAndMemoryTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_box_ownership_transfer_preserves_heap_allocation(self):
+        code = """fn main() {
+    let b1 = Box::new(100);
+    let b2 = b1;
+    let b3 = b2;
+    println!("b3 = {}", b3);
+}
+"""
+        response = self.client.post(
+            reverse('debugger:step_execute_code'),
+            data=json.dumps({'code': code}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+
+        # Find the step where b3 owns the Box (after b1 -> b2 -> b3 moves)
+        final_live = None
+        for st in data['steps']:
+            mem = st.get('memory') or {}
+            owned_names = {v['name'] for v in mem.get('categories', {}).get('owned', [])}
+            if 'b3' in owned_names:
+                final_live = st
+                break
+
+        self.assertIsNotNone(final_live, 'Expected a step where b3 owns the moved Box')
+        mem = final_live['memory']
+        moved_names = {v['name'] for v in mem['categories']['moved']}
+        self.assertIn('b1', moved_names)
+        self.assertIn('b2', moved_names)
+        heap_owners = {h['owner']: h for h in mem['heap']}
+        self.assertIn('b3', heap_owners, 'Heap allocation must remain alive under new owner b3!')
+        self.assertEqual(heap_owners['b3']['value'], '100')
+
+    def test_home_dashboard_shows_new_year_banner_only_for_one_week(self):
+        in_window = datetime.datetime(2027, 1, 2, 10, 0, tzinfo=datetime.timezone.utc)
+        after_window = datetime.datetime(2027, 1, 8, 10, 0, tzinfo=datetime.timezone.utc)
+
+        with patch('leetcode_clone.views.timezone.now', return_value=in_window):
+            resp_active = self.client.get(reverse('home'))
+            self.assertEqual(resp_active.status_code, 200)
+            self.assertContains(resp_active, 'Happy New Year 2027')
+
+        with patch('leetcode_clone.views.timezone.now', return_value=after_window):
+            resp_expired = self.client.get(reverse('home'))
+            self.assertEqual(resp_expired.status_code, 200)
+            self.assertNotContains(resp_expired, 'Happy New Year 2027')

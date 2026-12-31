@@ -228,6 +228,7 @@ def _read_debugger_js(filename: str) -> str:
 def rust_editor(request):
     """Rust debugger interface"""
     return render(request, 'debugger/rust_editor.html', {
+        'inline_examples_js': _read_debugger_js('rust-examples.js'),
         'inline_editor_js': _read_debugger_js('editor.js'),
         'inline_memory_js': _read_debugger_js('memory-visualizer.js'),
         'inline_main_js': _read_debugger_js('main.js'),

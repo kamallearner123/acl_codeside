@@ -31,8 +31,53 @@
 
 {% block content %}
 
+    {% if show_new_year_banner %}
+    <!-- Happy New Year 2027 Banner (Visible Dec 31, 2026 – Jan 7, 2027) -->
+    <div id="new-year-banner" class="pt-24 pb-2 px-4 sm:px-6 lg:px-8 bg-brand-light relative z-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#13243d] via-brand-navy to-[#263f66] border border-amber-400/40 shadow-lg px-5 py-4 sm:px-7 sm:py-5 text-white">
+                <div class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-amber-400/20 blur-2xl"></div>
+                <div class="pointer-events-none absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-brand-coral/25 blur-2xl"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-brand-coral flex items-center justify-center text-white text-xl shadow-md flex-shrink-0">
+                            <i class="fas fa-sparkles fa-star" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                                    &#127881; New Year Greetings
+                                </span>
+                                <span class="text-xs text-gray-300 font-medium">Welcome 2027</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                                Wishing You a Very <span class="text-amber-300">Happy New Year 2027!</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-gray-200 mt-0.5">
+                                Wishing all our learners, engineers, and partners a year of safe systems, bold innovation, and continuous growth — from <strong>Apt Computing Labs</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="document.getElementById('new-year-banner').style.display='none'; try{sessionStorage.setItem('acl_ny2027_dismissed','1');}catch(e){}" aria-label="Dismiss Happy New Year banner"
+                            class="self-end sm:self-center text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-full w-8 h-8 flex items-center justify-center transition-colors flex-shrink-0">
+                        <i class="fas fa-times text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        try {
+            if (sessionStorage.getItem('acl_ny2027_dismissed') === '1') {
+                const b = document.getElementById('new-year-banner');
+                if (b) b.style.display = 'none';
+            }
+        } catch (e) {}
+    </script>
+    {% endif %}
+
     <!-- Hero Section -->
-    <section class="relative pt-16 pb-8 lg:pt-20 lg:pb-12 overflow-hidden bg-brand-light">
+    <section class="relative {% if show_new_year_banner %}pt-6 pb-8 lg:pt-8 lg:pb-12{% else %}pt-16 pb-8 lg:pt-20 lg:pb-12{% endif %} overflow-hidden bg-brand-light">
         <!-- Background decorative elements -->
         <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
             <div class="absolute -top-[10%] -right-[10%] w-[50%] h-[60%] rounded-full bg-gradient-to-br from-blue-100 to-transparent blur-3xl opacity-60"></div>

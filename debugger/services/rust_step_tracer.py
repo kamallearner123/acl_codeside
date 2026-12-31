@@ -469,13 +469,23 @@ def _analyze_source_relations(source_lines: List[str]) -> Dict[str, Any]:
         m_any = let_any_re.match(code)
         if m_any:
             is_mut, name, explicit_type, expr = bool(m_any.group(1)), m_any.group(2), (m_any.group(3) or "").strip(), m_any.group(4).strip()
-            is_box = "Box::new" in expr or explicit_type.startswith("Box<")
-            inferred_heap = is_box or any(tok in expr for tok in ("String::", "Vec::", "vec!", "HashMap::", "Rc::new", "Arc::new", ".to_string()", ".to_owned()"))
+            src_decl = decls.get(expr, {})
+            is_box = (
+                "Box::new" in expr
+                or explicit_type.startswith("Box<")
+                or bool(src_decl.get("is_box"))
+            )
+            inferred_heap = (
+                is_box
+                or bool(src_decl.get("is_heap"))
+                or any(tok in expr for tok in ("String::", "Vec::", "vec!", "HashMap::", "Rc::new", "Arc::new", ".to_string()", ".to_owned()"))
+            )
+            inferred_type = explicit_type or (src_decl.get("type", "") if src_decl else "")
             decls[name] = {
                 "name": name,
                 "line": idx,
                 "is_mut": is_mut,
-                "type": explicit_type,
+                "type": inferred_type,
                 "expr": expr,
                 "is_box": is_box,
                 "is_heap": inferred_heap,
@@ -505,20 +515,67 @@ def _build_memory_snapshot(
     """
     borrow_map = source_meta["borrow_map"]
     move_events = source_meta["move_events"]
+    decls = source_meta.get("decls", {})
 
     # Map stack addresses -> variable names for GDB pointer resolution
     addr_to_var: Dict[str, str] = {}
     name_to_local: Dict[str, Dict[str, Any]] = {}
+    known_heap_ptrs: Set[str] = set()
+    for hist in known_var_history.values():
+        h = hist.get("heap")
+        if h and h.get("ptr"):
+            known_heap_ptrs.add(h["ptr"])
+
     for loc in locals_list:
         name = loc["name"]
         name_to_local[name] = loc
         if loc.get("stack_addr"):
             addr_to_var[loc["stack_addr"]] = name
-        # Save latest known snapshot of each variable so moved vars keep type/value
+
+    # Normalize Box<T> variables FIRST (before move & borrow checks!), because in
+    # Rust DWARF/GDB a Box<T> (including one moved into another variable like `let b2 = b1;`)
+    # is encoded as `*mut T` pointing to a heap address.
+    for loc in locals_list:
+        name = loc["name"]
+        t = loc.get("type", "")
+        decl = decls.get(name, {})
+        ref_addr = loc.get("ref_target_addr", "")
+        points_to_known_heap = bool(ref_addr) and (ref_addr in known_heap_ptrs)
+        looks_like_heap_box = (
+            decl.get("is_box")
+            or t.startswith("Box<")
+            or (
+                (t.startswith("*mut ") or t.startswith("*const "))
+                and name not in borrow_map
+                and (points_to_known_heap or (ref_addr and ref_addr not in addr_to_var and not decl.get("type", "").startswith("&")))
+            )
+        )
+        if looks_like_heap_box:
+            inner_t = t[5:] if t.startswith("*mut ") else (t[7:] if t.startswith("*const ") else t)
+            if not t.startswith("Box<"):
+                loc["type"] = f"Box<{inner_t}>"
+            if not loc.get("heap") and ref_addr:
+                loc["heap"] = {
+                    "ptr": ref_addr,
+                    "len": 1,
+                    "cap": 1,
+                    "size": loc.get("size", 8),
+                    "value": loc.get("deref") or loc.get("value", ""),
+                    "kind": loc["type"],
+                }
+            if loc.get("heap") and loc["heap"].get("ptr"):
+                known_heap_ptrs.add(loc["heap"]["ptr"])
+            if loc.get("deref"):
+                loc["value"] = loc["deref"]
+            loc["is_box_normalized"] = True
+
+    # Save latest normalized snapshot so moved vars retain accurate type/value/heap info
+    for loc in locals_list:
+        name = loc["name"]
         if name not in known_var_history or loc.get("value"):
             known_var_history[name] = dict(loc)
 
-    # Identify variables that have been moved before (or on, if already executed) current_line
+    # Identify variables that have been moved before current_line
     moved_vars: Dict[str, Dict[str, Any]] = {}
     for ev in move_events:
         if ev["line"] < current_line:
@@ -532,7 +589,6 @@ def _build_memory_snapshot(
                 }
 
     # Determine active borrow relationships from live references
-    decls = source_meta.get("decls", {})
     active_borrows_of_target: Dict[str, List[Dict[str, str]]] = {}
     ref_targets: Dict[str, Tuple[str, str]] = {}  # ref_name -> (target_name, kind)
 
@@ -541,22 +597,7 @@ def _build_memory_snapshot(
         t = loc.get("type", "")
         decl = decls.get(name, {})
 
-        # In Rust DWARF, Box<T> often appears as `*mut T`; treat it as an owned Heap Box, not a borrow!
-        if decl.get("is_box") or t.startswith("Box<"):
-            inner_t = t[5:] if t.startswith("*mut ") else (t[7:] if t.startswith("*const ") else t)
-            if not t.startswith("Box<"):
-                loc["type"] = f"Box<{inner_t}>"
-            if not loc.get("heap") and loc.get("ref_target_addr"):
-                loc["heap"] = {
-                    "ptr": loc["ref_target_addr"],
-                    "len": 1,
-                    "cap": 1,
-                    "size": loc.get("size", 8),
-                    "value": loc.get("deref") or loc.get("value", ""),
-                    "kind": loc["type"],
-                }
-            if loc.get("deref"):
-                loc["value"] = loc["deref"]
+        if loc.get("is_box_normalized") or t.startswith("Box<"):
             continue
 
         # Prefer source-level borrow kind (since Rust DWARF reports &T as *const/*mut T in GDB)

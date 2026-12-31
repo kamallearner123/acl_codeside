@@ -2,6 +2,7 @@ from django.shortcuts import render
 from questions.models import Question, DailyChallenge
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
+import datetime
 import random
 
 @login_required
@@ -65,8 +66,14 @@ def home(request):
                 question=random_question,
                 date=today
             )
-            
-    return render(request, 'home.html', {'daily_challenge': daily_challenge})
+
+    # Display Happy New Year 2027 greeting banner for 1 week (31 Dec 2026 – 7 Jan 2027)
+    show_new_year_banner = datetime.date(2026, 12, 31) <= today <= datetime.date(2027, 1, 7)
+
+    return render(request, 'home.html', {
+        'daily_challenge': daily_challenge,
+        'show_new_year_banner': show_new_year_banner,
+    })
 
 def events(request):
     return render(request, 'events.html')

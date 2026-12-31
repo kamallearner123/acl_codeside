@@ -378,10 +378,17 @@ function initEditor() {
     });
     
     require(['vs/editor/editor.main'], function() {
+        let initialMonacoTheme = 'vs-dark';
+        try {
+            if (localStorage.getItem('acl_rust_theme') === 'light') {
+                initialMonacoTheme = 'vs';
+            }
+        } catch (_e) {}
+
         editor = monaco.editor.create(document.getElementById('editor'), {
             value: defaultCode,
             language: 'rust',
-            theme: 'vs-dark',
+            theme: initialMonacoTheme,
             fontSize: 14,
             minimap: { enabled: true },
             scrollBeyondLastLine: false,
@@ -478,6 +485,12 @@ function clearExecutionHighlight() {
     stepDecorations = editor.deltaDecorations(stepDecorations, []);
 }
 
+function setEditorTheme(themeName) {
+    if (typeof monaco !== 'undefined' && monaco.editor) {
+        monaco.editor.setTheme(themeName === 'light' ? 'vs' : 'vs-dark');
+    }
+}
+
 function getEditorCode() {
     return editor ? editor.getValue() : '';
 }
@@ -527,6 +540,7 @@ window.setEditorCode = setEditorCode;
 window.getEditorCode = getEditorCode;
 window.highlightExecutionLine = highlightExecutionLine;
 window.clearExecutionHighlight = clearExecutionHighlight;
+window.setEditorTheme = setEditorTheme;
 
 // Initialize editor when DOM is loaded
 if (document.readyState === 'loading') {

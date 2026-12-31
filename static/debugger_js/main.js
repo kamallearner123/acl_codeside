@@ -23,6 +23,9 @@ function initDebuggerApp() {
     // Set up event listeners
     setupEventListeners();
 
+    // Enable color theme switcher
+    setupThemeSwitcher();
+
     // Enable resizable split panes & maximize controls
     setupResizablePanes();
     
@@ -92,21 +95,82 @@ function setupEventListeners() {
             exitStepMode();
             clearEditor();
             clearOutput();
+            hideExampleExplanation();
             memoryVisualizer.clear();
             memoryVisualizer.showPlaceholder();
         });
     }
-    
-    // Example button
-    const exampleBtn = document.getElementById('exampleBtn');
-    if (exampleBtn) {
-        exampleBtn.addEventListener('click', showExampleMenu);
+
+    // Remove any legacy floating example dropdown if present
+    document.querySelectorAll('.example-menu').forEach((el) => el.remove());
+
+    // Close explanation banner button
+    const closeExplBtn = document.getElementById('closeExplanationBtn');
+    if (closeExplBtn) {
+        closeExplBtn.addEventListener('click', hideExampleExplanation);
     }
     
     // Clear output button
     const clearOutputBtn = document.getElementById('clearOutputBtn');
     if (clearOutputBtn) {
         clearOutputBtn.addEventListener('click', clearOutput);
+    }
+}
+
+function showExampleExplanation(category, title, explanation) {
+    const banner = document.getElementById('exampleExplanationBanner');
+    const titleEl = document.getElementById('exampleExplanationTitle');
+    const catEl = document.getElementById('exampleExplanationCategory');
+    const textEl = document.getElementById('exampleExplanationText');
+    if (!banner || !textEl) return;
+
+    if (!explanation) {
+        banner.classList.add('hidden-banner');
+        return;
+    }
+    if (titleEl) titleEl.textContent = title || 'Rust Example';
+    if (catEl) catEl.textContent = category || '';
+    textEl.textContent = explanation;
+    banner.classList.remove('hidden-banner');
+    if (window.editor && typeof window.editor.layout === 'function') {
+        requestAnimationFrame(() => window.editor.layout());
+    }
+}
+
+function hideExampleExplanation() {
+    const banner = document.getElementById('exampleExplanationBanner');
+    if (banner) banner.classList.add('hidden-banner');
+    if (window.editor && typeof window.editor.layout === 'function') {
+        requestAnimationFrame(() => window.editor.layout());
+    }
+}
+
+function setupThemeSwitcher() {
+    const select = document.getElementById('themeSelect');
+    const workspace = document.getElementById('debuggerWorkspace');
+    if (!workspace) return;
+
+    const applyTheme = (theme) => {
+        const valid = ['dark', 'light', 'ocean', 'dracula'].includes(theme) ? theme : 'dark';
+        workspace.setAttribute('data-rust-theme', valid);
+        document.body.setAttribute('data-rust-theme', valid);
+        if (select) select.value = valid;
+        if (typeof window.setEditorTheme === 'function') {
+            window.setEditorTheme(valid);
+        }
+        try {
+            localStorage.setItem('acl_rust_theme', valid);
+        } catch (_e) {}
+    };
+
+    let initial = 'dark';
+    try {
+        initial = localStorage.getItem('acl_rust_theme') || 'dark';
+    } catch (_e) {}
+    applyTheme(initial);
+
+    if (select) {
+        select.addEventListener('change', (e) => applyTheme(e.target.value));
     }
 }
 
@@ -722,6 +786,9 @@ function setupResizablePanes() {
 // Expose primary entrypoints globally
 window.runCode = runCode;
 window.startStepExecution = startStepExecution;
+window.showExampleExplanation = showExampleExplanation;
+window.hideExampleExplanation = hideExampleExplanation;
+window.exitStepMode = exitStepMode;
 
 // Keyboard shortcuts
 document.addEventListener('keydown', function(e) {
