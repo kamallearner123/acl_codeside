@@ -860,17 +860,94 @@
         }
     }
 
+    /* Sleek Compact IDE Panel Headers & Split Action Bar */
+    .debugger-workspace .panel-header {
+        padding: 7px 12px !important;
+        gap: 8px !important;
+        flex-wrap: wrap;
+        min-height: 44px;
+    }
+    .debugger-workspace .panel-header h2 {
+        font-size: 0.92rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .debugger-workspace .panel-header h2 i {
+        margin-right: 0 !important;
+    }
+    .debugger-workspace .panel-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px !important;
+        width: auto !important;
+    }
+    .debugger-workspace .panel-header .btn,
+    .debugger-workspace .editor-action-bar .btn {
+        height: 30px !important;
+        padding: 0 11px !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        border-radius: 7px !important;
+        white-space: nowrap !important;
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        line-height: 1 !important;
+    }
+    .debugger-workspace .panel-expand-btn {
+        width: 30px !important;
+        padding: 0 !important;
+    }
+    .editor-action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 12px;
+        background: #202124;
+        border-bottom: 1px solid #3e3e42;
+    }
+    .editor-action-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .debugger-workspace[data-rust-theme="light"] .editor-action-bar {
+        background: #f8fafc !important;
+        border-bottom-color: #cbd5e1 !important;
+    }
+    .debugger-workspace[data-rust-theme="ocean"] .editor-action-bar {
+        background: #12223a !important;
+        border-bottom-color: #233a5e !important;
+    }
+    .debugger-workspace[data-rust-theme="dracula"] .editor-action-bar {
+        background: #242632 !important;
+        border-bottom-color: #44475a !important;
+    }
+
     /* Color Theme Selector & Multi-Theme Palettes */
     .theme-select {
         background: #1e293b;
         color: #f8fafc;
         border: 1px solid #475569;
-        border-radius: 6px;
-        padding: 5px 10px;
-        font-size: 0.82em;
+        border-radius: 7px;
+        height: 30px;
+        padding: 0 8px;
+        font-size: 0.78rem;
         font-weight: 600;
         cursor: pointer;
         outline: none;
+        white-space: nowrap;
+        flex: 0 0 auto;
     }
     .theme-select:focus {
         border-color: #FF5B5B;
@@ -1030,7 +1107,298 @@
     .debugger-workspace[data-rust-theme="light"] .cat-moved .cat-card-title { color: #b91c1c !important; }
     .debugger-workspace[data-rust-theme="light"] .cat-card-count { background: #e2e8f0 !important; color: #0f172a !important; }
     .debugger-workspace[data-rust-theme="light"] .ownership-filter-btn { background: #ffffff !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+    .debugger-workspace[data-rust-theme="light"] .ownership-filter-btn .filter-count { background: #e2e8f0 !important; color: #0f172a !important; }
     .debugger-workspace[data-rust-theme="light"] .ownership-filter-btn.active { background: #1E3557 !important; color: #ffffff !important; border-color: #1E3557 !important; }
+    .debugger-workspace[data-rust-theme="light"] .ownership-filter-btn.active .filter-count { background: rgba(255,255,255,0.22) !important; color: #ffffff !important; }
+    .debugger-workspace[data-rust-theme="light"] .memory-section h3,
+    .debugger-workspace[data-rust-theme="light"] .pt-col-title { color: #1E3557 !important; }
+    .debugger-workspace[data-rust-theme="light"] .variable-type,
+    .debugger-workspace[data-rust-theme="light"] .pt-heap-owner { color: #0369a1 !important; }
+    .debugger-workspace[data-rust-theme="light"] .variable-value { color: #15803d !important; font-weight: 600; }
+    .debugger-workspace[data-rust-theme="light"] .pt-var-addr,
+    .debugger-workspace[data-rust-theme="light"] .pt-frame-meta,
+    .debugger-workspace[data-rust-theme="light"] .pt-heap-meta,
+    .debugger-workspace[data-rust-theme="light"] .cat-card-subtitle,
+    .debugger-workspace[data-rust-theme="light"] .cat-empty,
+    .debugger-workspace[data-rust-theme="light"] .empty-section,
+    .debugger-workspace[data-rust-theme="light"] .empty-locals { color: #475569 !important; }
+    .debugger-workspace[data-rust-theme="light"] .pt-stack-row { border-bottom-color: #e2e8f0 !important; }
+    .debugger-workspace[data-rust-theme="light"] .own-pill.own-owned { background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important; }
+    .debugger-workspace[data-rust-theme="light"] .own-pill.own-borrowed { background: #e0f2fe !important; color: #075985 !important; border-color: #38bdf8 !important; }
+    .debugger-workspace[data-rust-theme="light"] .own-pill.own-borrowed_mut { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #c084fc !important; }
+    .debugger-workspace[data-rust-theme="light"] .own-pill.own-moved { background: #fee2e2 !important; color: #991b1b !important; border-color: #f87171 !important; }
+    .debugger-workspace[data-rust-theme="light"] .mem-loc-badge { background: #e2e8f0 !important; color: #1e293b !important; }
+    .debugger-workspace[data-rust-theme="light"] .mem-loc-badge.loc-stack-heap { background: #e0f2fe !important; color: #075985 !important; border-color: #38bdf8 !important; }
+    .debugger-workspace[data-rust-theme="light"] .mem-loc-badge.loc-moved { background: #fee2e2 !important; color: #991b1b !important; }
+    .debugger-workspace[data-rust-theme="light"] .mem-line-pill,
+    .debugger-workspace[data-rust-theme="light"] .step-changed-badge { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    .debugger-workspace[data-rust-theme="light"] .cat-var-item.is-moved .cat-var-name,
+    .debugger-workspace[data-rust-theme="light"] .pt-stack-row.is-moved .pt-var-name { color: #b91c1c !important; }
+    .debugger-workspace[data-rust-theme="light"] .memory-note { background: #eff6ff !important; color: #1e3a8a !important; border-color: #93c5fd !important; }
+    .debugger-workspace[data-rust-theme="light"] .mode-badge-step { background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important; }
+    .debugger-workspace[data-rust-theme="light"] .output-label { color: #1d4ed8 !important; }
+
+    /* Native Zero-Dependency Examples Modal Overlay */
+    .acl-examples-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10050;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .acl-examples-overlay.open {
+        display: flex;
+    }
+    .acl-examples-dialog {
+        background: #ffffff;
+        color: #1e293b;
+        width: 100%;
+        max-width: 1080px;
+        max-height: 86vh;
+        border-radius: 16px;
+        box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .acl-examples-header {
+        padding: 16px 22px;
+        background: #1E3557;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .acl-examples-header h5 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .acl-examples-close-x {
+        background: rgba(255, 255, 255, 0.14);
+        border: none;
+        color: #ffffff;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .acl-examples-close-x:hover {
+        background: #FF5B5B;
+    }
+    .acl-examples-body {
+        padding: 16px 22px;
+        overflow-y: auto;
+        flex: 1;
+    }
+    .acl-examples-footer {
+        padding: 12px 22px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Community Strip (Feedback + Razorpay Sponsor) */
+    .debugger-support-bar {
+        margin: 4px 14px 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: #1E3557;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+    }
+    .debugger-support-text {
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .debugger-support-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-feedback-pill {
+        background: rgba(255, 255, 255, 0.12) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border-radius: 999px !important;
+        padding: 6px 14px !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+    .btn-feedback-pill:hover {
+        background: rgba(255, 255, 255, 0.22) !important;
+        transform: translateY(-1px);
+    }
+    .btn-view-feedbacks-pill {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(147, 197, 253, 0.35) !important;
+        border-radius: 999px !important;
+        padding: 6px 15px !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+    .btn-view-feedbacks-pill:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+    .fb-count-pill {
+        background: rgba(255, 255, 255, 0.22);
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 800;
+    }
+    .dpdp-consent-box {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-top: 10px;
+        font-size: 0.78rem;
+        color: #334155;
+        line-height: 1.5;
+    }
+    .dpdp-consent-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        cursor: pointer;
+        margin: 0;
+    }
+    .dpdp-consent-label input[type="checkbox"] {
+        margin-top: 3px;
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+    .fb-summary-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+    }
+    .fb-record-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #1E3557;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+    }
+    .fb-record-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+    .fb-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: #1E3557;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .fb-stars-display {
+        color: #f59e0b;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+    .fb-cat-tag {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+    .fb-record-msg {
+        margin: 0;
+        font-size: 0.88rem;
+        color: #1e293b;
+        white-space: pre-wrap;
+        line-height: 1.55;
+    }
+    .acl-small-dialog {
+        max-width: 560px !important;
+    }
+    .rating-stars {
+        display: inline-flex;
+        gap: 6px;
+    }
+    .rating-star-btn {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 1rem;
+        color: #94a3b8;
+        transition: all 0.15s;
+    }
+    .rating-star-btn.active {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #d97706;
+    }
+    .modal-status-msg {
+        display: none;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+        font-weight: 500;
+    }
+    .modal-status-msg.show { display: block; }
+    .modal-status-msg.ok { background: #ecfdf5; color: #166534; border: 1px solid #86efac; }
+    .modal-status-msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
 
     /* Theme: MIDNIGHT OCEAN (ACL Navy) */
     .debugger-workspace[data-rust-theme="ocean"] .panel {
@@ -1102,17 +1470,8 @@
             <div class="panel-header">
                 <h2><i class="fas fa-code"></i> Code Editor</h2>
                 <div class="panel-actions">
-                    <button id="runBtn" class="btn btn-primary">
-                        <i class="fas fa-play"></i> Run
-                    </button>
-                    <button id="stepRunBtn" class="btn btn-step" title="Trace and step through your Rust program line by line">
-                        <i class="fas fa-step-forward"></i> Step Line-by-Line
-                    </button>
-                    <button id="clearBtn" class="btn btn-secondary">
-                        <i class="fas fa-trash"></i> Clear
-                    </button>
-                    <button id="exampleBtn" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#examplesModal">
-                        <i class="fas fa-file-code"></i> Examples (55)
+                    <button id="exampleBtn" type="button" class="btn btn-secondary" title="Browse 70 Rust examples with explanations">
+                        <i class="fas fa-book-open"></i> Examples (70)
                     </button>
                     <select id="themeSelect" class="theme-select" aria-label="Color Theme" title="Switch Editor Color Theme">
                         <option value="dark">🌙 Dark</option>
@@ -1120,8 +1479,30 @@
                         <option value="ocean">🌊 Ocean</option>
                         <option value="dracula">🧛 Dracula</option>
                     </select>
-                    <button type="button" class="btn btn-secondary btn-sm panel-expand-btn" data-expand-panel="editorPane" title="Maximize / Restore Code Editor">
+                    <button type="button" class="btn btn-secondary panel-expand-btn" data-expand-panel="editorPane" title="Maximize / Restore Code Editor">
                         <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Compact Action Bar (Run, Step, Copy, Clear) -->
+            <div class="editor-action-bar">
+                <div class="editor-action-group">
+                    <button id="runBtn" type="button" class="btn btn-primary">
+                        <i class="fas fa-play"></i> Run
+                    </button>
+                    <button id="stepRunBtn" type="button" class="btn btn-step" title="Trace and step through your Rust program line by line">
+                        <i class="fas fa-step-forward"></i> Step Line-by-Line
+                    </button>
+                </div>
+                <div class="editor-action-group">
+                    <button id="snapshotPdfBtn" type="button" class="btn btn-secondary" title="Export execution snapshot (Program + Output + Memory Structure) as PDF">
+                        <i class="fas fa-file-pdf" style="color:#ef4444;"></i> Snapshot PDF
+                    </button>
+                    <button id="copyCodeBtn" type="button" class="btn btn-secondary" title="Copy Rust code to clipboard">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                    <button id="clearBtn" type="button" class="btn btn-secondary" title="Clear editor">
+                        <i class="fas fa-trash"></i> Clear
                     </button>
                 </div>
             </div>
@@ -1235,39 +1616,159 @@
             </div>
         </div>
     </div>
+
+    <!-- Tool Feedback Strip -->
+    <div class="debugger-support-bar">
+        <div class="debugger-support-text">
+            <i class="fas fa-microchip" style="color:#FF5B5B;"></i>
+            <span><strong>Rust Visual Memory Debugger</strong> — Built by Apt Computing Labs. Have ideas or found a bug?</span>
+        </div>
+        <div class="debugger-support-actions">
+            <button type="button" id="feedbackBtn" class="btn-feedback-pill">
+                <i class="fas fa-comment-dots"></i> Give Feedback
+            </button>
+            <button type="button" id="viewFeedbacksBtn" class="btn-view-feedbacks-pill">
+                <i class="fas fa-comments"></i> View Feedbacks
+                <span id="feedbackCountBadge" class="fb-count-pill">{{ feedback_count|default:0 }}</span>
+            </button>
+        </div>
+    </div>
 </div>
 
-    <!-- Examples Modal -->
-    <div class="modal fade" id="examplesModal" tabindex="-1" aria-labelledby="examplesModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-scrollable">
-            <div class="modal-content" style="color:#1e293b;">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="examplesModalLabel">
-                        <i class="fas fa-file-code me-2 text-primary"></i>55 Rust Examples with Explanations
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <input type="search" id="exampleSearch" class="form-control" placeholder="Search 55 Rust examples (e.g., Box, Move, Borrow, Vec, Lifetime, Thread)...">
-                    </div>
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <div class="list-group" id="exampleCategories">
-                                <!-- Categories populated by JavaScript -->
-                            </div>
+    <!-- Tool Feedback Modal (Emails Apt Computing Labs + Saves Record with DPDP Consent) -->
+    <div id="feedbackModal" class="acl-examples-overlay" role="dialog" aria-modal="true" aria-labelledby="feedbackModalLabel">
+        <div class="acl-examples-dialog acl-small-dialog">
+            <div class="acl-examples-header">
+                <h5 id="feedbackModalLabel">
+                    <i class="fas fa-comment-dots me-2" style="color:#38bdf8;"></i>Share Feedback on Rust Debugger
+                </h5>
+                <button type="button" id="feedbackCloseTop" class="acl-examples-close-x" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="toolFeedbackForm">
+                <div class="acl-examples-body">
+                    <div id="feedbackStatus" class="modal-status-msg" role="alert"></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="fbName" class="form-label small fw-bold mb-1">Your Name *</label>
+                            <input type="text" id="fbName" class="form-control form-control-sm" required maxlength="100" placeholder="e.g. Ananya">
                         </div>
-                        <div class="col-md-8">
-                            <div id="examplesList">
-                                <p class="text-muted">Click any example to load it immediately.</p>
-                            </div>
+                        <div class="col-sm-6">
+                            <label for="fbEmail" class="form-label small fw-bold mb-1">Email Address *</label>
+                            <input type="email" id="fbEmail" class="form-control form-control-sm" required maxlength="150" placeholder="you@example.com">
                         </div>
                     </div>
+                    <div class="row g-2 mb-3 align-items-end">
+                        <div class="col-sm-6">
+                            <label for="fbCategory" class="form-label small fw-bold mb-1">Category</label>
+                            <select id="fbCategory" class="form-select form-select-sm">
+                                <option value="Feature Request">Feature Request</option>
+                                <option value="Bug Report">Bug Report</option>
+                                <option value="Memory Visualization">Memory Visualization</option>
+                                <option value="Examples & Explanations">Examples &amp; Explanations</option>
+                                <option value="General Feedback">General Feedback</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-bold mb-1 d-block">Rating</label>
+                            <div class="rating-stars" id="fbRatingStars" data-rating="5">
+                                <button type="button" class="rating-star-btn active" data-val="1" title="1 star">★</button>
+                                <button type="button" class="rating-star-btn active" data-val="2" title="2 stars">★</button>
+                                <button type="button" class="rating-star-btn active" data-val="3" title="3 stars">★</button>
+                                <button type="button" class="rating-star-btn active" data-val="4" title="4 stars">★</button>
+                                <button type="button" class="rating-star-btn active" data-val="5" title="5 stars">★</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label for="fbMessage" class="form-label small fw-bold mb-1">Your Feedback *</label>
+                        <textarea id="fbMessage" class="form-control form-control-sm" rows="3" required maxlength="3000" placeholder="Tell us what you love, what broke, or what Rust feature/example you'd like next..."></textarea>
+                    </div>
+                    <!-- DPDP Act, 2023 Consent -->
+                    <div class="dpdp-consent-box">
+                        <label class="dpdp-consent-label" for="fbDpdpConsent">
+                            <input type="checkbox" id="fbDpdpConsent" name="dpdp_consent" required>
+                            <span>
+                                <strong style="color:#1E3557;">Consent for Processing Personal Data (DPDP Act, 2023) *</strong><br>
+                                In accordance with the <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong>, I consent to <strong>Apt Computing Labs</strong> collecting and processing my name, email address, and feedback to improve this tool, send a confirmation email, and display my name and feedback in the tool's feedback list (my email address is kept private and never displayed publicly). You may withdraw consent anytime via <a href="mailto:kamal@aptcomputinglabs.com" style="color:#1d4ed8;text-decoration:underline;">kamal@aptcomputinglabs.com</a>.
+                            </span>
+                        </label>
+                    </div>
                 </div>
-                <div class="modal-footer">
-                    <small class="text-muted me-auto">Tip: Click any example card to load code &amp; explanation immediately.</small>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <div class="acl-examples-footer">
+                    <small class="text-muted"><i class="fas fa-envelope me-1"></i>Saved &amp; emailed to kamal@aptcomputinglabs.com</small>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="feedbackCloseBottom" class="btn btn-secondary btn-sm">Cancel</button>
+                        <button type="submit" id="feedbackSubmitBtn" class="btn btn-primary btn-sm">
+                            <i class="fas fa-paper-plane me-1"></i> Send Feedback
+                        </button>
+                    </div>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Saved Feedback Records Modal -->
+    <div id="feedbackListModal" class="acl-examples-overlay" role="dialog" aria-modal="true" aria-labelledby="feedbackListModalLabel">
+        <div class="acl-examples-dialog" style="max-width:740px;">
+            <div class="acl-examples-header">
+                <h5 id="feedbackListModalLabel">
+                    <i class="fas fa-comments me-2" style="color:#38bdf8;"></i>User Feedbacks — Rust Visual Memory Debugger
+                </h5>
+                <button type="button" id="feedbackListCloseTop" class="acl-examples-close-x" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="acl-examples-body">
+                <div id="feedbackSummaryBar" class="fb-summary-bar">
+                    <span class="small fw-bold text-dark"><i class="fas fa-list me-1 text-primary"></i><span id="fbSummaryTotal">0</span> Feedbacks Recorded</span>
+                    <span class="small fw-bold text-dark">Average Rating: <span id="fbSummaryAvg" style="color:#d97706;">—</span></span>
+                </div>
+                <div id="feedbackRecordsContainer">
+                    <p class="text-muted small text-center py-4">Loading feedback records...</p>
+                </div>
+            </div>
+            <div class="acl-examples-footer">
+                <button type="button" id="openNewFeedbackFromList" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i> Add Your Feedback
+                </button>
+                <button type="button" id="feedbackListCloseBottom" class="btn btn-secondary btn-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Examples Modal (Zero-Dependency Native Overlay — always opens & auto-closes cleanly) -->
+    <div id="examplesModal" class="acl-examples-overlay" role="dialog" aria-modal="true" aria-labelledby="examplesModalLabel">
+        <div class="acl-examples-dialog">
+            <div class="acl-examples-header">
+                <h5 id="examplesModalLabel">
+                    <i class="fas fa-file-code me-2" style="color:#FF5B5B;"></i>70 Rust Examples with Explanations
+                </h5>
+                <button type="button" id="examplesCloseTop" class="acl-examples-close-x" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="acl-examples-body">
+                <div class="mb-3">
+                    <input type="search" id="exampleSearch" class="form-control" placeholder="Search 70 Rust examples (e.g., Box, Move, Borrow, Thread, Mutex, Socket, Channel)...">
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="list-group" id="exampleCategories">
+                            <!-- Categories populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div id="examplesList">
+                            <p class="text-muted">Click any example to load it immediately.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="acl-examples-footer">
+                <small class="text-muted">Tip: Click any example card to load its code &amp; explanation immediately.</small>
+                <button type="button" id="examplesCloseBottom" class="btn btn-secondary btn-sm">Close</button>
             </div>
         </div>
     </div>
@@ -1286,11 +1787,14 @@
     <!-- Custom Scripts - Load 55 Rust examples first (inlined so updates apply immediately without collectstatic) -->
     {% if inline_examples_js %}<script>{{ inline_examples_js|safe }}</script>{% else %}<script src="{% static 'debugger_js/rust-examples.js' %}?v=101"></script>{% endif %}
     
-    <!-- Inline script for one-click Examples Modal (auto-closes on select) -->
+    <!-- Inline script for reliable one-click Examples Modal (opens & auto-closes cleanly on select) -->
     <script>
 (function initExamplesModal() {
     const setup = () => {
         const examplesModal = document.getElementById('examplesModal');
+        const exampleBtn = document.getElementById('exampleBtn');
+        const closeTop = document.getElementById('examplesCloseTop');
+        const closeBottom = document.getElementById('examplesCloseBottom');
         const categoriesList = document.getElementById('exampleCategories');
         const examplesList = document.getElementById('examplesList');
         const searchInput = document.getElementById('exampleSearch');
@@ -1298,24 +1802,23 @@
 
         let activeCategory = null;
 
+        function openExamplesModal() {
+            document.querySelectorAll('.example-menu, .modal-backdrop').forEach((el) => el.remove());
+            if (searchInput) searchInput.value = '';
+            populateCategories();
+            examplesModal.classList.add('open');
+            if (searchInput) setTimeout(() => searchInput.focus(), 50);
+        }
+
         function closeExamplesModalCleanly() {
-            // Immediately close Bootstrap modal and remove any stray backdrop or legacy dropdown
-            try {
-                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                    const inst = bootstrap.Modal.getInstance(examplesModal) || bootstrap.Modal.getOrCreateInstance(examplesModal);
-                    inst.hide();
-                }
-            } catch (_e) {}
-            examplesModal.classList.remove('show');
-            examplesModal.style.display = 'none';
+            examplesModal.classList.remove('open');
             document.querySelectorAll('.modal-backdrop, .example-menu').forEach((el) => el.remove());
-            document.body.classList.remove('modal-open');
-            document.body.style.removeProperty('overflow');
-            document.body.style.removeProperty('padding-right');
         }
 
         function loadExampleNow(entry) {
-            if (typeof window.exitStepMode === 'function') {
+            if (typeof window.resetExecutionPanels === 'function') {
+                window.resetExecutionPanels();
+            } else if (typeof window.exitStepMode === 'function') {
                 window.exitStepMode();
             }
             if (typeof window.setEditorCode === 'function') {
@@ -1407,7 +1910,7 @@
             const totalCount = typeof getTotalExamplesCount === 'function' ? getTotalExamplesCount() : 55;
             const titleLabel = document.getElementById('examplesModalLabel');
             if (titleLabel) {
-                titleLabel.innerHTML = `<i class="fas fa-file-code me-2 text-primary"></i>${totalCount} Rust Examples with Explanations`;
+                titleLabel.innerHTML = `<i class="fas fa-file-code me-2" style="color:#FF5B5B;"></i>${totalCount} Rust Examples with Explanations`;
             }
 
             categoriesList.innerHTML = '';
@@ -1431,6 +1934,23 @@
             }
         }
 
+        if (exampleBtn) {
+            exampleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openExamplesModal();
+            });
+        }
+        if (closeTop) closeTop.addEventListener('click', closeExamplesModalCleanly);
+        if (closeBottom) closeBottom.addEventListener('click', closeExamplesModalCleanly);
+        examplesModal.addEventListener('click', (e) => {
+            if (e.target === examplesModal) closeExamplesModalCleanly();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && examplesModal.classList.contains('open')) {
+                closeExamplesModalCleanly();
+            }
+        });
+
         if (searchInput) {
             searchInput.addEventListener('input', () => {
                 const q = searchInput.value.trim().toLowerCase();
@@ -1448,12 +1968,6 @@
                 renderExampleCards(matches, `Search results for "${searchInput.value.trim()}" (${matches.length})`);
             });
         }
-
-        examplesModal.addEventListener('show.bs.modal', function() {
-            document.querySelectorAll('.example-menu').forEach((el) => el.remove());
-            if (searchInput) searchInput.value = '';
-            populateCategories();
-        });
     };
 
     if (document.readyState === 'loading') {
@@ -1473,5 +1987,4 @@
 {% block extra_js %}
 <!-- Bootstrap JS for Modals -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Extra JS can be added here if needed -->
 {% endblock %}

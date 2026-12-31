@@ -526,6 +526,9 @@ function loadExample(exampleName = 'basic') {
     
     if (examples[exampleName]) {
         console.log('✓ Loading example code into editor...');
+        if (typeof window.resetExecutionPanels === 'function') {
+            window.resetExecutionPanels();
+        }
         setEditorCode(examples[exampleName]);
     } else {
         console.error('✗ Example not found:', exampleName);

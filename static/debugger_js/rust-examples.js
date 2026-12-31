@@ -1,4 +1,4 @@
-// 55 Curated Runnable Rust Examples with Memory & Ownership Explanations
+// 70 Curated Runnable Rust Examples with Memory & Ownership Explanations
 
 const RUST_EXAMPLES = {
     "1. Basics & Variables": {
@@ -838,6 +838,391 @@ fn main() {
         h.join().unwrap();
     }
     println!("Final counter = {}", *counter.lock().unwrap());
+}`
+        }
+    },
+
+    "12. Threads & Mutex": {
+        "Spawning Multiple Threads & Joining": {
+            explanation: "thread::spawn launches OS threads that execute concurrently and return JoinHandles. Calling handle.join() waits for each thread and retrieves its return value.",
+            code: `use std::thread;
+
+fn main() {
+    let mut handles = Vec::new();
+
+    for id in 1..=4 {
+        let handle = thread::spawn(move || {
+            let result = id * id;
+            println!("Worker {} computed {}", id, result);
+            result
+        });
+        handles.push(handle);
+    }
+
+    let mut total = 0;
+    for h in handles {
+        total += h.join().unwrap();
+    }
+    println!("Sum of squares from all threads = {}", total);
+}`
+        },
+        "Moving Ownership into a Thread (move)": {
+            explanation: "A spawned thread may outlive the current stack frame, so the 'move' keyword transfers ownership of heap values like Vec and String safely into the thread.",
+            code: `use std::thread;
+
+fn main() {
+    let payload = vec![10, 20, 30, 40];
+    let label = String::from("SensorBatch");
+
+    let worker = thread::spawn(move || {
+        let sum: i32 = payload.iter().sum();
+        println!("{} processed {:?} -> sum = {}", label, payload, sum);
+        sum
+    });
+
+    let result = worker.join().unwrap();
+    println!("Main received result: {}", result);
+}`
+        },
+        "Scoped Threads Borrowing Stack Data": {
+            explanation: "std::thread::scope guarantees all scoped threads finish before the scope exits, letting threads safely borrow local stack data without Arc or 'static.",
+            code: `use std::thread;
+
+fn main() {
+    let readings = [12, 18, 25, 30, 40];
+
+    thread::scope(|s| {
+        s.spawn(|| {
+            let sum: i32 = readings.iter().sum();
+            println!("Thread A sum = {}", sum);
+        });
+        s.spawn(|| {
+            let max = readings.iter().max().unwrap();
+            println!("Thread B max = {}", max);
+        });
+    });
+
+    println!("All scoped threads done; readings still owned: {:?}", readings);
+}`
+        },
+        "Mutex<T> RAII Locking & Auto-Unlock": {
+            explanation: "Mutex<T> wraps the protected data itself. Calling .lock() returns a MutexGuard smart pointer that automatically unlocks when it drops at scope end.",
+            code: `use std::sync::Mutex;
+
+fn main() {
+    let shared_value = Mutex::new(String::from("Initial"));
+
+    {
+        let mut guard = shared_value.lock().unwrap();
+        guard.push_str(" -> Updated inside lock");
+        println!("Inside lock: {}", *guard);
+    } // MutexGuard drops here and automatically unlocks!
+
+    println!("After unlock: {}", shared_value.lock().unwrap());
+}`
+        },
+        "Arc<Mutex<Vec<T>>> Shared Task Collector": {
+            explanation: "Combining Arc (shared ownership across threads) with Mutex (exclusive mutable access) lets multiple worker threads safely append results into one shared Heap Vec.",
+            code: `use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let results = Arc::new(Mutex::new(Vec::<String>::new()));
+    let mut handles = Vec::new();
+
+    for worker_id in 1..=3 {
+        let shared_vec = Arc::clone(&results);
+        handles.push(thread::spawn(move || {
+            let msg = format!("Worker-{} OK", worker_id);
+            shared_vec.lock().unwrap().push(msg);
+        }));
+    }
+
+    for h in handles {
+        h.join().unwrap();
+    }
+
+    let mut collected = results.lock().unwrap();
+    collected.sort();
+    println!("Collected results: {:?}", *collected);
+}`
+        }
+    },
+
+    "13. Messages & Synchronization": {
+        "Multi-Producer Channel (mpsc Clone)": {
+            explanation: "mpsc stands for Multiple Producer, Single Consumer. Clone the Sender (tx.clone()) for each worker thread while the main thread receives all messages in one loop.",
+            code: `use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    for id in 1..=3 {
+        let tx_worker = tx.clone();
+        thread::spawn(move || {
+            tx_worker.send(format!("Alert from node {}", id)).unwrap();
+        });
+    }
+    drop(tx); // Close original sender so rx iterator terminates cleanly
+
+    let mut messages: Vec<String> = rx.iter().collect();
+    messages.sort();
+    for m in messages {
+        println!("Main received: {}", m);
+    }
+}`
+        },
+        "Typed Enum Messages Over Channels": {
+            explanation: "Sending a custom enum over an mpsc channel creates a type-safe actor/command protocol between threads with zero serialization overhead.",
+            code: `use std::sync::mpsc;
+use std::thread;
+
+enum TelemetryMsg {
+    Temperature(f32),
+    Status(String),
+    Shutdown,
+}
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        tx.send(TelemetryMsg::Status(String::from("Booted"))).unwrap();
+        tx.send(TelemetryMsg::Temperature(26.4)).unwrap();
+        tx.send(TelemetryMsg::Temperature(27.1)).unwrap();
+        tx.send(TelemetryMsg::Shutdown).unwrap();
+    });
+
+    for msg in rx {
+        match msg {
+            TelemetryMsg::Status(s) => println!("[STATUS] {}", s),
+            TelemetryMsg::Temperature(t) => println!("[TEMP] {:.1} C", t),
+            TelemetryMsg::Shutdown => {
+                println!("[SYSTEM] Graceful shutdown received.");
+                break;
+            }
+        }
+    }
+}`
+        },
+        "Bounded Sync Channel (Backpressure)": {
+            explanation: "mpsc::sync_channel(capacity) bounds the queue size on the Heap. Producers block once the buffer is full, preventing unbounded memory growth.",
+            code: `use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::sync_channel(2);
+
+    let producer = thread::spawn(move || {
+        for job in 1..=5 {
+            println!("Sending job {}", job);
+            tx.send(job * 10).unwrap();
+        }
+    });
+
+    for val in rx {
+        println!("Processed job value: {}", val);
+    }
+    producer.join().unwrap();
+}`
+        },
+        "Worker Pool with Request & Reply Channels": {
+            explanation: "Pairing a job channel with a result channel builds a clean concurrent pipeline without sharing mutable memory directly.",
+            code: `use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (job_tx, job_rx) = mpsc::channel::<i32>();
+    let (res_tx, res_rx) = mpsc::channel::<(i32, i32)>();
+
+    let worker = thread::spawn(move || {
+        for n in job_rx {
+            res_tx.send((n, n * n)).unwrap();
+        }
+    });
+
+    for n in 1..=4 {
+        job_tx.send(n).unwrap();
+    }
+    drop(job_tx);
+
+    for (input, squared) in res_rx {
+        println!("{}^2 = {}", input, squared);
+    }
+    worker.join().unwrap();
+}`
+        },
+        "Barrier & Condvar Thread Synchronization": {
+            explanation: "Barrier synchronizes multiple threads at a checkpoint, and Condvar lets a thread sleep cleanly until another thread signals a state change under a Mutex.",
+            code: `use std::sync::{Arc, Condvar, Mutex};
+use std::thread;
+
+fn main() {
+    let pair = Arc::new((Mutex::new(false), Condvar::new()));
+    let pair_worker = Arc::clone(&pair);
+
+    let producer = thread::spawn(move || {
+        let (lock, cvar) = &*pair_worker;
+        let mut ready = lock.lock().unwrap();
+        *ready = true;
+        println!("Worker: data ready, notifying main thread!");
+        cvar.notify_one();
+    });
+
+    let (lock, cvar) = &*pair;
+    let mut ready = lock.lock().unwrap();
+    while !*ready {
+        ready = cvar.wait(ready).unwrap();
+    }
+    println!("Main: woke up — ready = {}", *ready);
+    producer.join().unwrap();
+}`
+        }
+    },
+
+    "14. Sockets & Networking": {
+        "TCP Echo Server & Client (Localhost)": {
+            explanation: "Spawns a real std::net::TcpListener bound to 127.0.0.1:0 (OS-assigned free port), connects a TcpStream client, exchanges a message, and verifies the echoed reply.",
+            code: `use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::thread;
+
+fn main() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    println!("TCP Server listening on {}", addr);
+
+    let server = thread::spawn(move || {
+        let (mut stream, peer) = listener.accept().unwrap();
+        let mut buf = [0u8; 64];
+        let n = stream.read(&mut buf).unwrap();
+        let received = String::from_utf8_lossy(&buf[..n]);
+        println!("Server received from {}: {}", peer, received);
+        let reply = format!("ECHO: {}", received);
+        stream.write_all(reply.as_bytes()).unwrap();
+    });
+
+    let mut client = TcpStream::connect(addr).unwrap();
+    client.write_all(b"Hello from Rust TCP client!").unwrap();
+
+    let mut reply_buf = [0u8; 64];
+    let n = client.read(&mut reply_buf).unwrap();
+    println!("Client got -> {}", String::from_utf8_lossy(&reply_buf[..n]));
+    server.join().unwrap();
+}`
+        },
+        "Line-Based TCP Protocol (BufReader)": {
+            explanation: "Wrapping TcpStream in BufReader enables clean line-by-line protocol parsing (read_line) for request/response commands over TCP sockets.",
+            code: `use std::io::{BufRead, BufReader, Write};
+use std::net::{TcpListener, TcpStream};
+use std::thread;
+
+fn main() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    let server = thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut line = String::new();
+        while reader.read_line(&mut line).unwrap() > 0 {
+            let cmd = line.trim();
+            let resp = match cmd {
+                "PING" => "PONG\\n",
+                "VERSION" => "ACL-RUST-1.0\\n",
+                _ => "UNKNOWN\\n",
+            };
+            stream.write_all(resp.as_bytes()).unwrap();
+            line.clear();
+        }
+    });
+
+    let mut client = TcpStream::connect(addr).unwrap();
+    let mut reader = BufReader::new(client.try_clone().unwrap());
+    for cmd in ["PING", "VERSION"] {
+        writeln!(client, "{}", cmd).unwrap();
+        let mut reply = String::new();
+        reader.read_line(&mut reply).unwrap();
+        println!("{} -> {}", cmd, reply.trim());
+    }
+    drop(reader);
+    drop(client);
+    server.join().unwrap();
+}`
+        },
+        "Concurrent Multi-Client TCP Server": {
+            explanation: "Demonstrates handling multiple simultaneous TCP clients by spawning a dedicated thread per accepted socket connection.",
+            code: `use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::thread;
+
+fn main() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    let server = thread::spawn(move || {
+        let mut handlers = Vec::new();
+        for _ in 0..3 {
+            let (mut stream, _) = listener.accept().unwrap();
+            handlers.push(thread::spawn(move || {
+                let mut buf = [0u8; 64];
+                let n = stream.read(&mut buf).unwrap();
+                let msg = String::from_utf8_lossy(&buf[..n]).to_uppercase();
+                stream.write_all(msg.as_bytes()).unwrap();
+            }));
+        }
+        for h in handlers { h.join().unwrap(); }
+    });
+
+    for id in 1..=3 {
+        let mut c = TcpStream::connect(addr).unwrap();
+        let req = format!("client-{} hello", id);
+        c.write_all(req.as_bytes()).unwrap();
+        let mut resp = [0u8; 64];
+        let n = c.read(&mut resp).unwrap();
+        println!("Client {} reply: {}", id, String::from_utf8_lossy(&resp[..n]));
+    }
+    server.join().unwrap();
+}`
+        },
+        "UDP Datagram Socket Send & Receive": {
+            explanation: "UdpSocket sends connectionless datagrams with send_to() and receives them with recv_from()—widely used for telemetry, IoT sensors, and real-time packets.",
+            code: `use std::net::UdpSocket;
+use std::thread;
+
+fn main() {
+    let receiver = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let recv_addr = receiver.local_addr().unwrap();
+
+    let server = thread::spawn(move || {
+        let mut buf = [0u8; 128];
+        let (size, src) = receiver.recv_from(&mut buf).unwrap();
+        let payload = String::from_utf8_lossy(&buf[..size]);
+        println!("UDP Server got '{}' from {}", payload, src);
+        receiver.send_to(b"ACK:PACKET_OK", src).unwrap();
+    });
+
+    let sender = UdpSocket::bind("127.0.0.1:0").unwrap();
+    sender.send_to(b"TELEMETRY:TEMP=25.4", recv_addr).unwrap();
+
+    let mut ack = [0u8; 64];
+    let (n, _) = sender.recv_from(&mut ack).unwrap();
+    println!("UDP Client received: {}", String::from_utf8_lossy(&ack[..n]));
+    server.join().unwrap();
+}`
+        },
+        "SocketAddr & IP Address Parsing": {
+            explanation: "std::net::SocketAddr and IpAddr safely parse and validate IPv4/IPv6 network endpoints without unsafe C struct casting.",
+            code: `use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+fn main() {
+    let addr: SocketAddr = "127.0.0.1:8080".parse().unwrap();
+    let v4 = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(192, 168, 1, 10)), 502);
+
+    println!("Parsed addr: {} (ip={}, port={}, loopback={})",
+        addr, addr.ip(), addr.port(), addr.ip().is_loopback());
+    println!("Device addr: {} (is_ipv4={})", v4, v4.is_ipv4());
 }`
         }
     }

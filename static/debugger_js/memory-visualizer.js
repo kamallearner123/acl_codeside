@@ -550,15 +550,30 @@ class MemoryVisualizer {
         svg.setAttribute('height', rect.height);
         svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
 
-        const colors = {
-            owned: '#4ade80',
-            heap: '#4ade80',
-            immutable: '#38bdf8',
-            borrowed: '#38bdf8',
-            mutable: '#c084fc',
-            borrowed_mut: '#c084fc',
-            move: '#f87171',
-        };
+        const isLightTheme =
+            document.body.getAttribute('data-rust-theme') === 'light' ||
+            (document.getElementById('debuggerWorkspace') &&
+                document.getElementById('debuggerWorkspace').getAttribute('data-rust-theme') === 'light');
+
+        const colors = isLightTheme
+            ? {
+                  owned: '#15803d',
+                  heap: '#15803d',
+                  immutable: '#0369a1',
+                  borrowed: '#0369a1',
+                  mutable: '#7e22ce',
+                  borrowed_mut: '#7e22ce',
+                  move: '#dc2626',
+              }
+            : {
+                  owned: '#4ade80',
+                  heap: '#4ade80',
+                  immutable: '#38bdf8',
+                  borrowed: '#38bdf8',
+                  mutable: '#c084fc',
+                  borrowed_mut: '#c084fc',
+                  move: '#f87171',
+              };
 
         // Build arrowhead marker definitions
         let defsHtml = '<defs>';
@@ -646,6 +661,7 @@ class MemoryVisualizer {
 
     showPlaceholder() {
         this.cleanupObserver();
+        this.memoryTrace = null;
         this.container.innerHTML = `
             <div class="memory-placeholder">
                 <i class="fas fa-memory"></i>

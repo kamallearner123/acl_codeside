@@ -2,8 +2,15 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
+from django.conf import settings
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.utils import timezone
 import json
-from .models import CodeExecution
+import logging
+from .models import CodeExecution, ToolFeedback
 from .services.rust_executor import RustExecutor
 from .services.rust_step_tracer import RustStepTracer
 from .services.miri_parser import MiriParser
@@ -232,6 +239,7 @@ def rust_editor(request):
         'inline_editor_js': _read_debugger_js('editor.js'),
         'inline_memory_js': _read_debugger_js('memory-visualizer.js'),
         'inline_main_js': _read_debugger_js('main.js'),
+        'feedback_count': ToolFeedback.objects.count(),
     })
 
 
@@ -325,6 +333,143 @@ def step_execute_code(request):
         })
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+
+def _over_rate_limit(key: str, limit: int, ttl: int = 3600) -> bool:
+    count = cache.get(key, 0)
+    if count >= limit:
+        return True
+    cache.set(key, count + 1, ttl)
+    return False
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def submit_tool_feedback(request):
+    """Save Rust Visual Memory Debugger feedback (requiring DPDP Act 2023 consent) and email Apt Computing Labs."""
+    logger = logging.getLogger(__name__)
+    try:
+        data = json.loads(request.body)
+    except (ValueError, TypeError):
+        return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+    name = (data.get('name') or '').strip()[:100]
+    email = (data.get('email') or '').strip().lower()
+    category = (data.get('category') or 'General Feedback').strip()[:80]
+    message = (data.get('message') or '').strip()[:3000]
+    dpdp_consent = bool(data.get('dpdp_consent'))
+    try:
+        rating = int(data.get('rating', 5))
+    except (ValueError, TypeError):
+        rating = 5
+    rating = max(1, min(5, rating))
+
+    if not name or not message:
+        return JsonResponse({'error': 'Please provide your name and feedback message.'}, status=400)
+    try:
+        validate_email(email)
+    except ValidationError:
+        return JsonResponse({'error': 'Please enter a valid email address.'}, status=400)
+    if not dpdp_consent:
+        return JsonResponse(
+            {'error': 'Consent under the DPDP Act, 2023 is required to submit feedback.'},
+            status=400,
+        )
+
+    ip = request.META.get('REMOTE_ADDR', 'unknown')
+    if _over_rate_limit(f'rust_fb_ip_{ip}', 10) or _over_rate_limit(f'rust_fb_email_{email}', 5):
+        return JsonResponse({'error': 'Too many feedback submissions. Please try again later.'}, status=429)
+
+    consent_time = timezone.now()
+    feedback = ToolFeedback.objects.create(
+        name=name,
+        email=email,
+        category=category,
+        rating=rating,
+        message=message,
+        dpdp_consent=True,
+        dpdp_consent_timestamp=consent_time,
+    )
+
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'kamal@aptcomputinglabs.com')
+    admin_email = getattr(settings, 'CONTACT_ADMIN_EMAIL', 'kamal@aptcomputinglabs.com')
+    email_sent = True
+
+    try:
+        send_mail(
+            f'ACL Rust Debugger Feedback [{category}] ({rating}/5) — {name}',
+            f'Tool: Rust Visual Memory Debugger (/coding-practices/rust/)\n'
+            f'Name: {name}\n'
+            f'Email: {email}\n'
+            f'Category: {category}\n'
+            f'Rating: {rating}/5\n'
+            f'DPDP Act 2023 Consent: Granted ({consent_time.isoformat()})\n\n'
+            f'Feedback:\n{message}\n',
+            from_email,
+            [admin_email],
+            fail_silently=False,
+        )
+        try:
+            send_mail(
+                'Thank you for your feedback — Apt Computing Labs',
+                f'Hi {name},\n\n'
+                f'Thank you for sharing your feedback on the Rust Visual Memory Debugger!\n'
+                f'We have recorded your message under "{category}" (Rating: {rating}/5) and will review it soon.\n\n'
+                f'— Apt Computing Labs',
+                from_email,
+                [email],
+                fail_silently=True,
+            )
+        except Exception:
+            logger.exception('Failed to send confirmation email to feedback sender')
+    except Exception:
+        email_sent = False
+        logger.exception('Feedback saved to DB (ID %s) but email delivery failed', feedback.id)
+
+    total_count = ToolFeedback.objects.count()
+    return JsonResponse({
+        'success': True,
+        'email_sent': email_sent,
+        'total_count': total_count,
+        'feedback': {
+            'id': feedback.id,
+            'name': feedback.name,
+            'category': feedback.category,
+            'rating': feedback.rating,
+            'message': feedback.message,
+            'created_at': timezone.localtime(feedback.created_at).strftime('%d %b %Y, %I:%M %p'),
+        },
+        'message': (
+            'Thank you! Your feedback has been saved and emailed to Apt Computing Labs.'
+            if email_sent
+            else 'Thank you! Your feedback has been saved (email notification will be retried).'
+        ),
+    })
+
+
+@require_http_methods(["GET"])
+def list_tool_feedbacks(request):
+    """Return saved feedback records for the Rust Visual Memory Debugger (privacy-safe: omits emails)."""
+    items = list(ToolFeedback.objects.all()[:100])
+    total = ToolFeedback.objects.count()
+    avg_rating = round(sum(f.rating for f in items) / len(items), 1) if items else 0.0
+
+    return JsonResponse({
+        'success': True,
+        'total': total,
+        'avg_rating': avg_rating,
+        'feedbacks': [
+            {
+                'id': f.id,
+                'name': f.name,
+                'category': f.category,
+                'rating': f.rating,
+                'message': f.message,
+                'created_at': timezone.localtime(f.created_at).strftime('%d %b %Y, %I:%M %p'),
+            }
+            for f in items
+        ],
+    })
 
 
 @require_http_methods(["GET"])

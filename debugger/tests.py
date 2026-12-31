@@ -1,9 +1,11 @@
 import datetime
 import json
 from unittest.mock import patch
-from django.test import TestCase
+from django.core import mail
+from django.core.cache import cache
+from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from .models import ToolFeedback
 
 
 class RustStepDebuggerAndMemoryTests(TestCase):
@@ -26,6 +28,18 @@ class RustStepDebuggerAndMemoryTests(TestCase):
         self.assertContains(response, 'id="themeSelect"')
         self.assertContains(response, 'id="exampleExplanationBanner"')
         self.assertContains(response, 'id="exampleSearch"')
+        self.assertContains(response, 'id="copyCodeBtn"')
+        self.assertContains(response, 'id="snapshotPdfBtn"')
+        self.assertContains(response, 'exportExecutionSnapshotPDF')
+        self.assertContains(response, 'TCP Echo Server & Client (Localhost)')
+        self.assertContains(response, 'UDP Datagram Socket Send & Receive')
+        self.assertContains(response, 'id="feedbackBtn"')
+        self.assertContains(response, 'id="viewFeedbacksBtn"')
+        self.assertContains(response, 'id="fbDpdpConsent"')
+        self.assertContains(response, 'DPDP Act, 2023')
+        self.assertNotContains(response, 'id="sponsorBtn"')
+        self.assertNotContains(response, 'checkout.razorpay.com')
+        self.assertContains(response, 'openExamplesModal')
         self.assertContains(response, 'Box Ownership Transfer (Heap Preserved)')
         self.assertNotContains(response, "exampleBtn.addEventListener('click', showExampleMenu)")
 
@@ -158,3 +172,75 @@ class RustStepDebuggerAndMemoryTests(TestCase):
             resp_expired = self.client.get(reverse('home'))
             self.assertEqual(resp_expired.status_code, 200)
             self.assertNotContains(resp_expired, 'Happy New Year 2027')
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_tool_feedback_requires_dpdp_consent_saves_record_sends_emails_and_lists_safely(self):
+        cache.clear()
+        # 1. Missing DPDP consent must be rejected
+        rejected = self.client.post(
+            reverse('debugger:submit_tool_feedback'),
+            data=json.dumps({
+                'name': 'Arjun',
+                'email': 'arjun@example.com',
+                'category': 'Memory Visualization',
+                'rating': 5,
+                'message': 'Love the Python Tutor style Stack and Heap view!',
+                'dpdp_consent': False,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(rejected.status_code, 400)
+        self.assertIn('DPDP Act, 2023', rejected.json()['error'])
+        self.assertEqual(ToolFeedback.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+        # 2. With DPDP consent granted -> saved to DB, emailed, and returned in feedback list
+        response = self.client.post(
+            reverse('debugger:submit_tool_feedback'),
+            data=json.dumps({
+                'name': 'Arjun',
+                'email': 'arjun@example.com',
+                'category': 'Memory Visualization',
+                'rating': 5,
+                'message': 'Love the Python Tutor style Stack and Heap view!',
+                'dpdp_consent': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body['success'])
+        self.assertEqual(body['total_count'], 1)
+        self.assertEqual(ToolFeedback.objects.count(), 1)
+        saved = ToolFeedback.objects.first()
+        self.assertTrue(saved.dpdp_consent)
+        self.assertIsNotNone(saved.dpdp_consent_timestamp)
+
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn('Memory Visualization', mail.outbox[0].subject)
+        self.assertIn('DPDP Act 2023 Consent: Granted', mail.outbox[0].body)
+        self.assertIn('kamal@aptcomputinglabs.com', mail.outbox[0].to)
+        self.assertIn('arjun@example.com', mail.outbox[1].to)
+
+        # 3. View Feedbacks endpoint lists the saved record without leaking private email
+        list_resp = self.client.get(reverse('debugger:list_tool_feedbacks'))
+        self.assertEqual(list_resp.status_code, 200)
+        list_data = list_resp.json()
+        self.assertEqual(list_data['total'], 1)
+        self.assertEqual(list_data['avg_rating'], 5.0)
+        self.assertEqual(list_data['feedbacks'][0]['name'], 'Arjun')
+        self.assertEqual(list_data['feedbacks'][0]['message'], 'Love the Python Tutor style Stack and Heap view!')
+        self.assertNotIn('email', list_data['feedbacks'][0])
+
+    def test_tool_feedback_rejects_invalid_email(self):
+        response = self.client.post(
+            reverse('debugger:submit_tool_feedback'),
+            data=json.dumps({
+                'name': 'Test',
+                'email': 'not-an-email',
+                'message': 'hi',
+                'dpdp_consent': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)

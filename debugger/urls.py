@@ -10,6 +10,8 @@ urlpatterns = [
     # DSA routes removed per request
     path('execute/', views.execute_code, name='execute_code'),
     path('step/', views.step_execute_code, name='step_execute_code'),
+    path('feedback/', views.submit_tool_feedback, name='submit_tool_feedback'),
+    path('feedback/list/', views.list_tool_feedbacks, name='list_tool_feedbacks'),
     path('python/execute/', views.execute_python_code, name='execute_python_code'),
     path('cpp/execute/', views.execute_cpp, name='execute_cpp'),
     path('execution/<int:execution_id>/', views.get_execution, name='get_execution'),
